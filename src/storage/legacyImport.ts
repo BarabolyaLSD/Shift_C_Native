@@ -7,7 +7,7 @@ const shiftHours=(shift:any)=>{const start=timeMinutes(shift.s),end=timeMinutes(
 
 function mapProfile(old:any,index:number):Profile{
  const p={...DEFAULT_PROFILE};
- const shifts=(Array.isArray(old.shifts)?old.shifts:DEFAULT_PROFILE.shifts).map((s:any,i:number)=>({id:String(s.id||"S"+(i+1)),key:String(s.k||s.key||s.id||"S"+(i+1)),name:String(s.n||s.name||"Зміна "+(i+1)),color:String(s.c||s.color||"#3b82f6"),start:String(s.s||s.start||"08:00"),end:String(s.e||s.end||"16:00"),breakMinutes:number(s.b??s.breakMinutes)}));
+ const shifts:Profile["shifts"]=(Array.isArray(old.shifts)?old.shifts:DEFAULT_PROFILE.shifts).map((s:any,i:number)=>({id:String(s.id||"S"+(i+1)),key:String(s.k||s.key||s.id||"S"+(i+1)),name:String(s.n||s.name||"Зміна "+(i+1)),color:String(s.c||s.color||"#3b82f6"),start:String(s.s||s.start||"08:00"),end:String(s.e||s.end||"16:00"),breakMinutes:number(s.b??s.breakMinutes)}));
  const categories={...p.categories};
  for(const [oldKey,newKey] of Object.entries(categoryMap)){const c=old.cat?.[oldKey];if(c)categories[newKey]={value:number(c.v),mode:c.m==="fixh"||c.m==="fixd"?c.m:"pct",period:c.p==="q"?"q":"m"};}
  const allowances=(Array.isArray(old.allow)?old.allow:[]).map((a:any,i:number)=>({id:String(a.id||"legacy-allow-"+index+"-"+i),name:String(a.n||a.name||"Надбавка"),mode:a.m==="hour"||a.m==="day"?"hour"===a.m?"hour":"day":"month",value:number(a.v),period:a.p==="q"?"q":"m",scope:a.sc==="sel"||a.sc==="selected"?"selected":"all",overrides:{...(a.ov&&typeof a.ov==="object"?Object.fromEntries(Object.entries(a.ov).map(([k,v])=>[k,number(v)])): {})}}));
