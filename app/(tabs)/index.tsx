@@ -10,12 +10,12 @@ const hoursFor=(start:string,end:string,breakMinutes:number)=>{const [sh,sm]=sta
 export default function CalendarScreen(){
  const[month,setMonth]=useState(new Date());
  const[selectedKey,setSelectedKey]=useState<string|null>(null);
- const{profile,setDay,ready,data}=useShiftData();\n const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang);
+ const{profile,setDay,ready,data}=useShiftData();\n const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang),special=special.map((x,i)=>({...x,label:t((["off","vacation","sick"] as const)[i])}));
  const days=useMemo(()=>eachDayOfInterval({start:startOfMonth(month),end:endOfMonth(month)}),[month]);
  const offset=(startOfMonth(month).getDay()+6)%7;
  const selected=selectedKey?profile.days[selectedKey]:undefined;
  const choose=(date:Date)=>setSelectedKey(toDateKey(date));
- const assign=(id:string)=>{if(!selectedKey)return;const shift=profile.shifts.find(s=>s.id===id);if(shift){setDay(selectedKey,{kind:shift.id,hours:hoursFor(shift.start,shift.end,shift.breakMinutes),overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride});}else{const special=SPECIAL.find(x=>x.id===id);if(special)setDay(selectedKey,{kind:id,hours:0,overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride});}setSelectedKey(null);};
+ const assign=(id:string)=>{if(!selectedKey)return;const shift=profile.shifts.find(s=>s.id===id);if(shift){setDay(selectedKey,{kind:shift.id,hours:hoursFor(shift.start,shift.end,shift.breakMinutes),overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride});}else{const special=special.find(x=>x.id===id);if(special)setDay(selectedKey,{kind:id,hours:0,overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride});}setSelectedKey(null);};
  const updateSelected=(patch:{overtime?:number;holidayOverride?:boolean})=>{if(!selectedKey)return;setDay(selectedKey,{...(selected||{kind:"off",hours:0}),...patch});};
  const clear=()=>{if(selectedKey)setDay(selectedKey,null);setSelectedKey(null);};
  const labelFor=(kind:string)=>profile.shifts.find(s=>s.id===kind)?.key||SPECIAL.find(x=>x.id===kind)?.symbol||"ЗМ";
