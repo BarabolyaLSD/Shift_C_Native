@@ -22,15 +22,15 @@ The legacy web implementation is the behavioral source of truth until a native i
 ## ShiftCalendar — evaluate and integrate
 
 - [ ] Built-in rotation templates
-- [ ] Repeat arbitrary patterns over date ranges
-- [ ] Custom shift definitions (name, color, icon, times)
+- [x] Repeat arbitrary shift patterns over date ranges (up to 366 days per operation)
+- [x] Custom shift definitions (name, color, times; icon selection still pending)
 - [ ] Annual / sick / emergency / unpaid leave balances
 - [ ] Shift swap sharing
 - [ ] Day notes and global note search
 - [ ] Month / week / year overview
 - [ ] Notifications for upcoming shifts
 - [ ] Android home-screen widget
-- [ ] CSV import/export and PDF export
+- [ ] CSV import; [x] CSV export and PDF export
 - [ ] Currency and week-start preferences
 - [ ] Haptic feedback and accessibility labels
 
