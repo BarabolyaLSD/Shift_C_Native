@@ -1,7 +1,7 @@
 import {useMemo,useState} from "react";
 import {Modal,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {addMonths,eachDayOfInterval,endOfMonth,format,startOfMonth,subMonths} from "date-fns";
-import {dateLocale,translate} from "../../src/i18n";
+import {dateLocale,translate,weekdayLabels} from "../../src/i18n";
 import {useShiftData} from "../../src/hooks/ShiftDataContext";
 import {toDateKey} from "../../src/domain/calendar/dateKey";
 
@@ -25,7 +25,7 @@ export default function CalendarScreen(){
   <Text style={s.eyebrow}>{t("calendarEyebrow")}</Text><Text style={s.profile}>{profile.name}</Text>
   <View style={s.monthRow}><Pressable onPress={()=>setMonth(subMonths(month,1))} style={s.arrow}><Text style={s.arrowText}>‹</Text></Pressable><Text style={s.month}>{format(month,"LLLL yyyy",{locale})}</Text><Pressable onPress={()=>setMonth(addMonths(month,1))} style={s.arrow}><Text style={s.arrowText}>›</Text></Pressable></View>
   <Text style={s.hint}>{ready?t("tapDay"):t("loading")}</Text>
-  <View style={s.week}>{t("weekdays").map(d=><Text key={d} style={s.weekDay}>{d}</Text>)}</View>
+  <View style={s.week}>{weekdayLabels(lang).map(d=><Text key={d} style={s.weekDay}>{d}</Text>)}</View>
   <View style={s.grid}>{Array.from({length:offset}).map((_,i)=><View key={"b"+i} style={s.empty}/>)}{days.map(date=>{const key=toDateKey(date),day=profile.days[key],color=day?colorFor(day.kind):undefined;return <Pressable key={key} onPress={()=>choose(date)} style={[s.cell,color?{borderColor:color,backgroundColor:color+"22"}:null]}><Text style={s.day}>{format(date,"d")}</Text>{day?<Text style={s.shift}>{labelFor(day.kind)}</Text>:null}{day?.overtime?<Text style={s.extra}>+{day.overtime} г</Text>:null}{day?.holidayOverride?<Text style={s.extra}>Свято</Text>:null}</Pressable>;})}</View>
   <View style={s.legend}>{profile.shifts.map(sh=><View key={sh.id} style={s.legendItem}><View style={[s.dot,{backgroundColor:sh.color}]}/><Text style={s.legendText}>{sh.name}</Text></View>)}{SPECIAL.map(x=><View key={x.id} style={s.legendItem}><View style={[s.dot,{backgroundColor:x.color}]}/><Text style={s.legendText}>{x.label}</Text></View>)}</View>
  </ScrollView>
