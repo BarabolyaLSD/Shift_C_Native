@@ -14,10 +14,12 @@ on:
       - ".github/workflows/android-apk.yml"
 
 jobs:
-  build-apk:
-    name: Build Android APK
-    runs-on: ubuntu-latest
-    steps:
+      - name: Diagnose Expo modules
+        run: npx expo-modules-autolinking resolve --platform android
+        build-apk:
+        name: Build Android APK
+        runs-on: ubuntu-latest
+        steps:
       - name: Checkout
         uses: actions/checkout@v4
 
