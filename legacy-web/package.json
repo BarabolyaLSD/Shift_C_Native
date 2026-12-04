@@ -1,0 +1,15 @@
+{
+  "name": "shift-calendar",
+  "version": "0.5.0",
+  "description": "Shift calendar with multi-profile pay calculation, themes and three UI languages (uk, en, pl). No dependencies at runtime.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node tests/run.js",
+    "start": "npx --yes serve ."
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

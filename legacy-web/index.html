@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shift Calendar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<title>Календар змін</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/themes.css">
+</head>
+<body>
+<header class="top"><button id="mnb" aria-label="Меню">☰</button><b>Календар змін</b><span class="sp"></span></header>
+<section class="menu-page" id="menuPage" hidden aria-label="Головне меню">
+ <header class="menu-head"><div class="menu-brand"><span class="brand-mark">SC</span><div><b>Shift Calendar</b><small>Керування застосунком</small></div></div><button id="menuClose" class="icon-btn" aria-label="Закрити меню">✕</button></header>
+ <div class="menu-content">
+  <h2>Розділи</h2><div class="menu-grid">
+   <button class="menu-tile" data-t="cal"><span>▦</span><b>Календар</b><small>Планування змін</small></button>
+   <button class="menu-tile" data-t="sum"><span>▤</span><b>Підсумки</b><small>Години та зарплата</small></button>
+   <button class="menu-tile" data-t="tbl"><span>☷</span><b>Дні</b><small>Деталі місяця</small></button>
+   <button class="menu-tile" id="gear"><span>⚙</span><b>Налаштування</b><small>Профіль і розрахунки</small></button>
+   <button class="menu-tile" id="bkb"><span>▣</span><b>Резервні копії</b><small>Експорт та імпорт</small></button>
+   <button class="menu-tile" id="aboutb"><span>ⓘ</span><b>Про програму</b><small>Інформація</small></button>
+  </div>
+  <section class="menu-section"><h2>Оформлення</h2><h4>Тема</h4><div class="sw" id="swT"></div><h4>Стиль</h4><div class="seg" id="swS"></div><h4>Акцентний колір</h4><div class="acs" id="swA"></div><h4>Мова</h4><div class="seg" id="swL"></div></section>
+  <p class="menu-foot">Shift Calendar · Ваші дані зберігаються на цьому пристрої</p>
+ </div>
+</section>
+<div class="pfbar" id="pf"></div>
+<nav class="tabs"><button data-t="cal" class="on">Календар</button><button data-t="sum">Підсумки</button><button data-t="tbl">Дні</button></nav>
+<main>
+ <div class="nav"><button id="pv">‹</button><b id="mt"></b><button id="nx">›</button><button id="bnb" class="sm">🎁 Премії та додатки</button><button id="demo" class="sm">Демо-місяць</button></div>
+ <section id="v-cal"><div class="grid" id="grid"></div><div id="ms" class="card"></div><div class="pal" id="pal"></div></section>
+ <section id="v-sum" hidden><div id="sumc"></div></section>
+ <section id="v-tbl" hidden><div class="card sc" id="tblc"></div></section>
+</main>
+<div class="mo" id="mo" hidden><div class="md"><h2 id="mh" style="margin:0">Налаштування</h2><div id="set"></div>
+ <div class="row"><button id="sv" class="p">Зберегти й почати</button><button id="rs">Скинути профіль</button></div></div></div>
+<div class="mo" id="bm" hidden><div class="md">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Резервні копії</h2><button id="bx">✕</button></div>
+ <h3>Експорт</h3>
+ <div class="g"><label>Що зберегти<select id="bks"><option value="all">Усі профілі</option><option value="profile">Вибраний профіль (налаштування + календар)</option><option value="days">Календар вибраного профілю (усі дні)</option><option value="month">Зміни вибраного місяця</option></select></label></div>
+ <div class="row"><button class="p" id="bkf">Зберегти файлом (.json)</button><button id="bkc">Копіювати текст</button><button id="bkl">У сховище календаря</button></div>
+ <textarea id="bko" readonly hidden rows="4" style="width:100%;margin-top:8px"></textarea>
+ <h3>Сховище копій</h3><div class="sc" id="bkL"></div>
+ <h3>Імпорт</h3>
+ <input type="file" id="bkfi" accept=".json,application/json">
+ <textarea id="bki" rows="3" placeholder="…або вставте текст копії сюди" style="width:100%;margin-top:8px"></textarea>
+ <div class="row" style="margin-top:6px"><button id="bkr">Перевірити копію</button></div><div id="bkp"></div>
+ <p id="bkm" class="tag"></p>
+</div></div>
+<div class="mo" id="ab" hidden><div class="md" style="max-width:420px">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Календар змін</h2><button id="abx">✕</button></div>
+ <p>Планування змін, підрахунок годин і зарплати з кількома профілями, темами та трьома мовами.</p>
+ <p class="tag">Версія 0.4 · Ліцензія MIT · Дані зберігаються лише у вашому браузері.</p>
+ <p class="tag">Код: github.com/YOUR-USER/shift-calendar</p>
+</div></div>
+<div class="mo" id="bn" hidden><div class="md">
+ <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="bnh" style="margin:0"></h2><button id="bnx">✕</button></div>
+ <p class="tag">Тут задаються суми саме за цей місяць. Залиште поле порожнім, щоб діяла стандартна сума за правилом; 0 — у цьому місяці додатка немає.</p>
+ <h3>Додатки</h3><div class="sc" id="bnA"></div>
+ <h3>Одноразові премії</h3><div class="sc" id="bnB"></div>
+ <div class="row"><button class="sm" id="bnadd">+ премія</button></div>
+</div></div>
+<div class="mo" id="ed" hidden><div class="md" id="edc" style="max-width:380px"></div></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/lang/en.js"></script>
+<script src="js/lang/pl.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
