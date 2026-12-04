@@ -14,7 +14,7 @@ The legacy web implementation is the behavioral source of truth until a native i
 - [x] Percent and fixed deductions
 - [ ] Month / quarter / year totals and per-category accounting
 - [ ] Profile overlay behavior and selected-profile precedence
-- [ ] Backup JSON export/import, preview, merge and replace
+- [ ] Backup JSON export/import, preview, merge and replace (native import supports legacy Shift_C all/profile JSON; preview/merge still pending)
 - [ ] Internal backup storage
 - [ ] Ukrainian, English and Polish translations
 - [ ] Themes, interface styles and accent colors
@@ -36,8 +36,8 @@ The legacy web implementation is the behavioral source of truth until a native i
 
 ## Release gates
 
-- [ ] Native calculation tests match the legacy tests for all supported scenarios
-- [ ] Import existing Shift_C JSON backup into native storage
+- [ ] Native calculation tests match the legacy tests for all supported scenarios (overtime-on-off-day rules aligned; broader parity tests pending)
+- [ ] Import existing Shift_C JSON backup into native storage (converter implemented; CI/typecheck and real-file verification pending)
 - [ ] Round-trip backup export/import verified
 - [ ] Ukrainian / English / Polish UI audit
 - [ ] Android small-screen and large-font testing
