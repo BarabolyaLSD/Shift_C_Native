@@ -8,10 +8,10 @@ The legacy web implementation is the behavioral source of truth until a native i
 - [ ] Calendar days and all shift categories
 - [ ] Base pay, overtime, night hours, Saturday/Sunday/holiday rules
 - [ ] Vacation and sick leave accounting
-- [ ] Custom allowances and calculation modes
-- [ ] Monthly bonus and allowance overrides, including explicit zero
-- [ ] Quarterly payout/deferred premium logic
-- [ ] Percent and fixed deductions
+- [x] Custom allowances with hour / day / month modes, monthly / quarterly payout and selected-month scope
+- [x] Monthly bonus and allowance overrides, including explicit zero
+- [x] Quarterly payout/deferred premium logic (recurring quarter cycle; verification pending)
+- [x] Percent and fixed deductions
 - [ ] Month / quarter / year totals and per-category accounting
 - [ ] Profile overlay behavior and selected-profile precedence
 - [ ] Backup JSON export/import, preview, merge and replace
