@@ -1,5 +1,5 @@
 export type ShiftKind="day"|"night"|"off"|"vacation"|"sick";
-export type ShiftDay={kind:ShiftKind;hours:number;note?:string;overtime?:number;holidayOverride?:boolean};
+export type ShiftDay={kind:string;hours:number;note?:string;overtime?:number;holidayOverride?:boolean};
 export type ShiftDefinition={id:string;key:string;name:string;color:string;start:string;end:string;breakMinutes:number};
 export type PayRule={value:number;mode:"pct"|"fixh"|"fixd";period:"m"|"q"};
 export type Allowance={id:string;name:string;mode:"hour"|"day"|"month";value:number;period:"m"|"q";scope:"all"|"selected";overrides:Record<string,number>};
