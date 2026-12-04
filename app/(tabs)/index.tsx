@@ -10,7 +10,8 @@ const hoursFor=(start:string,end:string,breakMinutes:number)=>{const [sh,sm]=sta
 export default function CalendarScreen(){
  const[month,setMonth]=useState(new Date());
  const[selectedKey,setSelectedKey]=useState<string|null>(null);
- const{profile,setDay,ready,data}=useShiftData();\n const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang),specialDays=SPECIAL.map((x,i)=>({...x,label:t((["off","vacation","sick"] as const)[i])}));
+ const{profile,setDay,ready,data}=useShiftData();
+ const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang),specialDays=SPECIAL.map((x,i)=>({...x,label:t((["off","vacation","sick"] as const)[i])}));
  const days=useMemo(()=>eachDayOfInterval({start:startOfMonth(month),end:endOfMonth(month)}),[month]);
  const offset=(startOfMonth(month).getDay()+6)%7;
  const selected=selectedKey?profile.days[selectedKey]:undefined;
