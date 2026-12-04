@@ -16,8 +16,8 @@ The legacy web implementation is the behavioral source of truth until a native i
 - [ ] Profile overlay behavior and selected-profile precedence
 - [ ] Backup JSON export/import, preview, merge and replace (native import supports legacy Shift_C all/profile JSON; preview/merge still pending)
 - [ ] Internal backup storage
-- [ ] Ukrainian, English and Polish translations
-- [ ] Themes, interface styles and accent colors
+- [ ] Ukrainian, English and Polish translations (shared dictionary plus localized tabs, calendar labels, weekday names and date formats implemented; stats and advanced-data screens still need full audit)
+- [ ] Themes, interface styles and accent colors (preference is persisted; full light/system palette application remains pending)
 
 ## ShiftCalendar — evaluate and integrate
 
