@@ -1,3 +1,4 @@
+
 name: Android APK
 
 on:
@@ -14,12 +15,11 @@ on:
       - ".github/workflows/android-apk.yml"
 
 jobs:
-      - name: Diagnose Expo modules
-        run: npx expo-modules-autolinking resolve --platform android
-        build-apk:
-        name: Build Android APK
-        runs-on: ubuntu-latest
-        steps:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -47,6 +47,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
+
+      - name: Diagnose Expo modules
+        run: npx expo-modules-autolinking resolve --platform android
 
       - name: Generate native Android project
         run: npx expo prebuild --platform android --non-interactive
