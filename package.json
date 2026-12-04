@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "expo": "~55.0.0",
-    "expo-font": "~55.0.8"
+    "expo-font": "~55.0.8",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "~55.0.11",
