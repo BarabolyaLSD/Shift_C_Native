@@ -8,7 +8,7 @@ import {addMonths,eachDayOfInterval,format,isValid,parse,subMonths} from "date-f
 import {uk} from "date-fns/locale";
 import {useShiftData} from "../../src/hooks/ShiftDataContext";
 import {calculateMonth} from "../../src/domain/pay/legacyCalculator";
-import {Allowance,Bonus,Deduction,ShiftDefinition,ShiftCalendarData} from "../../src/storage/types";
+import {Allowance,Bonus,Deduction,Profile,ShiftDefinition,ShiftCalendarData} from "../../src/storage/types";
 
 const money=(n:number)=>n.toLocaleString("pl-PL",{style:"currency",currency:"PLN"});
 export default function MoreScreen(){
