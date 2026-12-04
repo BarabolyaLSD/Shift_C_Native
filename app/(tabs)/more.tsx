@@ -24,7 +24,9 @@ export default function MoreScreen(){
  const[shiftName,setShiftName]=useState("Нова зміна");
  const[shiftStart,setShiftStart]=useState("08:00");
  const[shiftEnd,setShiftEnd]=useState("16:00");
- const[shiftColor,setShiftColor]=useState("#3B82F6");\n const[shiftBreak,setShiftBreak]=useState("0");\n const[editingShiftId,setEditingShiftId]=useState<string|null>(null);
+ const[shiftColor,setShiftColor]=useState("#3B82F6");
+ const[shiftBreak,setShiftBreak]=useState("0");
+ const[editingShiftId,setEditingShiftId]=useState<string|null>(null);
  const monthKey=format(month,"yyyy-MM");
  const calculation=useMemo(()=>calculateMonth(profile,month.getFullYear(),month.getMonth()),[profile,month]);
  const bonuses=profile.bonuses[monthKey]||[];
