@@ -24,6 +24,10 @@ export default function TabLayout() {
         title: "Налаштування",
         tabBarIcon: ({ color, size }) => <Ionicons name="settings-outline" size={size} color={color} />
       }} />
+      <Tabs.Screen name="more" options={{
+        title: "Дані",
+        tabBarIcon: ({ color, size }) => <Ionicons name="folder-open-outline" size={size} color={color} />
+      }} />
     </Tabs>
   );
 }
