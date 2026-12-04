@@ -1,5 +1,5 @@
 import {useMemo,useState} from "react";
-import {Modal,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
+import {Modal,Pressable,ScrollView,StyleSheet,Text,View,useColorScheme} from "react-native";
 import {addMonths,eachDayOfInterval,endOfMonth,format,startOfMonth,subMonths} from "date-fns";
 import {dateLocale,translate,weekdayLabels} from "../../src/i18n";
 import {useShiftData} from "../../src/hooks/ShiftDataContext";
@@ -11,7 +11,7 @@ export default function CalendarScreen(){
  const[month,setMonth]=useState(new Date());
  const[selectedKey,setSelectedKey]=useState<string|null>(null);
  const{profile,setDay,ready,data}=useShiftData();
- const light=data.settings.theme==="light";const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang),specialDays=SPECIAL.map((x,i)=>({...x,label:t((["off","vacation","sick"] as const)[i])}));
+ const scheme=useColorScheme();const light=data.settings.theme==="light"||(data.settings.theme==="system"&&scheme==="light");const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang),specialDays=SPECIAL.map((x,i)=>({...x,label:t((["off","vacation","sick"] as const)[i])}));
  const days=useMemo(()=>eachDayOfInterval({start:startOfMonth(month),end:endOfMonth(month)}),[month]);
  const offset=(startOfMonth(month).getDay()+6)%7;
  const selected=selectedKey?profile.days[selectedKey]:undefined;
