@@ -11,7 +11,7 @@ export default function CalendarScreen(){
  const[month,setMonth]=useState(new Date());
  const[selectedKey,setSelectedKey]=useState<string|null>(null);
  const{profile,setDay,ready,data}=useShiftData();
- const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang),specialDays=SPECIAL.map((x,i)=>({...x,label:t((["off","vacation","sick"] as const)[i])}));
+ const light=data.settings.theme==="light";const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang),specialDays=SPECIAL.map((x,i)=>({...x,label:t((["off","vacation","sick"] as const)[i])}));
  const days=useMemo(()=>eachDayOfInterval({start:startOfMonth(month),end:endOfMonth(month)}),[month]);
  const offset=(startOfMonth(month).getDay()+6)%7;
  const selected=selectedKey?profile.days[selectedKey]:undefined;
@@ -21,24 +21,24 @@ export default function CalendarScreen(){
  const clear=()=>{if(selectedKey)setDay(selectedKey,null);setSelectedKey(null);};
  const labelFor=(kind:string)=>profile.shifts.find(s=>s.id===kind)?.key||SPECIAL.find(x=>x.id===kind)?.symbol||"ЗМ";
  const colorFor=(kind:string)=>profile.shifts.find(s=>s.id===kind)?.color||specialDays.find(x=>x.id===kind)?.color||"#6579D8";
- return <View style={s.page}><ScrollView contentContainerStyle={s.content}>
-  <Text style={s.eyebrow}>{t("calendarEyebrow")}</Text><Text style={s.profile}>{profile.name}</Text>
-  <View style={s.monthRow}><Pressable onPress={()=>setMonth(subMonths(month,1))} style={s.arrow}><Text style={s.arrowText}>‹</Text></Pressable><Text style={s.month}>{format(month,"LLLL yyyy",{locale})}</Text><Pressable onPress={()=>setMonth(addMonths(month,1))} style={s.arrow}><Text style={s.arrowText}>›</Text></Pressable></View>
+ return <View style={[s.page,light&&{backgroundColor:"#F3F6FA"}]}><ScrollView contentContainerStyle={s.content}>
+  <Text style={s.eyebrow}>{t("calendarEyebrow")}</Text><Text style={[s.profile,light&&{color:"#475569"}]}>{profile.name}</Text>
+  <View style={s.monthRow}><Pressable onPress={()=>setMonth(subMonths(month,1))} style={s.arrow}><Text style={s.arrowText}>‹</Text></Pressable><Text style={[s.month,light&&{color:"#182334"}]}>{format(month,"LLLL yyyy",{locale})}</Text><Pressable onPress={()=>setMonth(addMonths(month,1))} style={s.arrow}><Text style={s.arrowText}>›</Text></Pressable></View>
   <Text style={s.hint}>{ready?t("tapDay"):t("loading")}</Text>
   <View style={s.week}>{weekdayLabels(lang).map(d=><Text key={d} style={s.weekDay}>{d}</Text>)}</View>
-  <View style={s.grid}>{Array.from({length:offset}).map((_,i)=><View key={"b"+i} style={s.empty}/>)}{days.map(date=>{const key=toDateKey(date),day=profile.days[key],color=day?colorFor(day.kind):undefined;return <Pressable key={key} onPress={()=>choose(date)} style={[s.cell,color?{borderColor:color,backgroundColor:color+"22"}:null]}><Text style={s.day}>{format(date,"d")}</Text>{day?<Text style={s.shift}>{labelFor(day.kind)}</Text>:null}{day?.overtime?<Text style={s.extra}>+{day.overtime} г</Text>:null}{day?.holidayOverride?<Text style={s.extra}>Свято</Text>:null}</Pressable>;})}</View>
+  <View style={s.grid}>{Array.from({length:offset}).map((_,i)=><View key={"b"+i} style={s.empty}/>)}{days.map(date=>{const key=toDateKey(date),day=profile.days[key],color=day?colorFor(day.kind):undefined;return <Pressable key={key} onPress={()=>choose(date)} style={[s.cell,color?{borderColor:color,backgroundColor:color+"22"}:null]}><Text style={[s.day,light&&{color:"#182334"}]}>{format(date,"d")}</Text>{day?<Text style={s.shift}>{labelFor(day.kind)}</Text>:null}{day?.overtime?<Text style={s.extra}>+{day.overtime} г</Text>:null}{day?.holidayOverride?<Text style={s.extra}>Свято</Text>:null}</Pressable>;})}</View>
   <View style={s.legend}>{profile.shifts.map(sh=><View key={sh.id} style={s.legendItem}><View style={[s.dot,{backgroundColor:sh.color}]}/><Text style={s.legendText}>{sh.name}</Text></View>)}{specialDays.map(x=><View key={x.id} style={s.legendItem}><View style={[s.dot,{backgroundColor:x.color}]}/><Text style={s.legendText}>{x.label}</Text></View>)}</View>
  </ScrollView>
  <Modal visible={!!selectedKey} transparent animationType="slide" onRequestClose={()=>setSelectedKey(null)}>
-  <View style={s.modalBackdrop}><View style={s.modalCard}>
-   <View style={s.modalHeader}><View><Text style={s.modalTitle}>{t("assign")}</Text><Text style={s.modalDate}>{selectedKey?format(new Date(selectedKey+"T12:00:00"),"d MMMM yyyy",{locale}):""}</Text></View><Pressable onPress={()=>setSelectedKey(null)} style={s.close}><Text style={s.closeText}>×</Text></Pressable></View>
-   <Text style={s.section}>{t("workShifts")} · {profile.shifts.length}</Text>
+  <View style={s.modalBackdrop}><View style={[s.modalCard,light&&{backgroundColor:"#FFFFFF"}]}>
+   <View style={s.modalHeader}><View><Text style={[s.modalTitle,light&&{color:"#182334"}]}>{t("assign")}</Text><Text style={s.modalDate}>{selectedKey?format(new Date(selectedKey+"T12:00:00"),"d MMMM yyyy",{locale}):""}</Text></View><Pressable onPress={()=>setSelectedKey(null)} style={s.close}><Text style={s.closeText}>×</Text></Pressable></View>
+   <Text style={[s.section,light&&{color:"#334155"}]}>{t("workShifts")} · {profile.shifts.length}</Text>
    <ScrollView style={s.options} contentContainerStyle={{gap:8}}>
-    {profile.shifts.map(sh=><Pressable key={sh.id} onPress={()=>assign(sh.id)} style={[s.option,{borderColor:sh.color}]}><View style={[s.optionDot,{backgroundColor:sh.color}]}/><View style={{flex:1}}><Text style={s.optionTitle}>{sh.name}</Text><Text style={s.optionMeta}>{sh.start}–{sh.end} · перерва {sh.breakMinutes} хв · {hoursFor(sh.start,sh.end,sh.breakMinutes)} год</Text></View><Text style={s.optionArrow}>›</Text></Pressable>)}
+    {profile.shifts.map(sh=><Pressable key={sh.id} onPress={()=>assign(sh.id)} style={[s.option,{borderColor:sh.color}]}><View style={[s.optionDot,{backgroundColor:sh.color}]}/><View style={{flex:1}}><Text style={[s.optionTitle,light&&{color:"#182334"}]}>{sh.name}</Text><Text style={s.optionMeta}>{sh.start}–{sh.end} · перерва {sh.breakMinutes} хв · {hoursFor(sh.start,sh.end,sh.breakMinutes)} год</Text></View><Text style={s.optionArrow}>›</Text></Pressable>)}
     <Text style={s.section}>{t("otherDays")}</Text>
     {specialDays.map(x=><Pressable key={x.id} onPress={()=>assign(x.id)} style={[s.option,{borderColor:x.color}]}><View style={[s.optionDot,{backgroundColor:x.color}]}/><Text style={[s.optionTitle,{flex:1}]}>{x.label}</Text><Text style={s.optionArrow}>›</Text></Pressable>)}
     <Text style={s.section}>{t("extras")}</Text>
-    <View style={s.settingRow}><View style={{flex:1}}><Text style={s.optionTitle}>{t("overtime")}</Text><Text style={s.optionMeta}>{t("overtimeHint")}</Text></View><View style={s.stepper}><Pressable onPress={()=>updateSelected({overtime:Math.max(0,(selected?.overtime||0)-2)})} style={s.step}><Text style={s.stepText}>−</Text></Pressable><Text style={s.stepValue}>{selected?.overtime||0}</Text><Pressable onPress={()=>updateSelected({overtime:Math.min(24,(selected?.overtime||0)+2)})} style={s.step}><Text style={s.stepText}>＋</Text></Pressable></View></View>
+    <View style={[s.settingRow,light&&{backgroundColor:"#EDF2F8"}]}><View style={{flex:1}}><Text style={s.optionTitle}>{t("overtime")}</Text><Text style={s.optionMeta}>{t("overtimeHint")}</Text></View><View style={s.stepper}><Pressable onPress={()=>updateSelected({overtime:Math.max(0,(selected?.overtime||0)-2)})} style={s.step}><Text style={s.stepText}>−</Text></Pressable><Text style={s.stepValue}>{selected?.overtime||0}</Text><Pressable onPress={()=>updateSelected({overtime:Math.min(24,(selected?.overtime||0)+2)})} style={s.step}><Text style={s.stepText}>＋</Text></Pressable></View></View>
     <Pressable onPress={()=>updateSelected({holidayOverride:!selected?.holidayOverride})} style={s.settingRow}><View style={{flex:1}}><Text style={s.optionTitle}>{t("holiday")}</Text><Text style={s.optionMeta}>{t("holidayHint")}</Text></View><View style={[s.toggle,selected?.holidayOverride&&s.toggleOn]}><View style={[s.toggleKnob,selected?.holidayOverride&&s.toggleKnobOn]}/></View></Pressable>
    </ScrollView>
    <View style={s.footer}><Pressable onPress={clear} style={s.clear}><Text style={s.clearText}>{t("clear")}</Text></Pressable><Pressable onPress={()=>setSelectedKey(null)} style={s.done}><Text style={s.doneText}>{t("done")}</Text></Pressable></View>
