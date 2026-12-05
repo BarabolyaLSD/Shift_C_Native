@@ -3,7 +3,7 @@ import {ScrollView,StyleSheet,Text,View,Pressable,useColorScheme} from "react-na
 import {addMonths,format,subMonths} from "date-fns";
 import {dateLocale,translate} from "../../src/i18n";
 import {useShiftData} from "../../src/hooks/ShiftDataContext";
-import {calculateMonth} from "../../src/domain/pay/legacyCalculator";
+import {calculatePeriod} from "../../src/domain/pay/legacyCalculator";
 
 type Period="month"|"quarter"|"year";
 export default function StatsScreen(){
@@ -17,17 +17,7 @@ export default function StatsScreen(){
  const year=month.getFullYear();
  const firstMonth=period==="year"?0:period==="quarter"?Math.floor(month.getMonth()/3)*3:month.getMonth();
  const monthCount=period==="month"?1:period==="quarter"?3:12;
- const months=useMemo(()=>Array.from({length:monthCount},(_,i)=>calculateMonth(profile,year,firstMonth+i)),[profile,year,firstMonth,monthCount]);
- const result=useMemo(()=>{
-  const sum=(key:"daysWorked"|"workHours"|"overtimeHours"|"nightHours"|"vacationHours"|"sickHours"|"gross"|"deductions"|"net"|"monthlyPay"|"quarterlyPay")=>months.reduce((total,item)=>total+item[key],0);
-  const lines=new Map<string,{name:string;hours:number;days:number;amount:number;period:"m"|"q"}>();
-  months.forEach(item=>item.lines.forEach(line=>{
-   const key=line.period+":"+line.name;
-   const current=lines.get(key)||{name:line.name,hours:0,days:0,amount:0,period:line.period};
-   current.hours+=line.hours;current.days+=line.days;current.amount+=line.amount;lines.set(key,current);
-  }));
-  return{daysWorked:sum("daysWorked"),workHours:sum("workHours"),overtimeHours:sum("overtimeHours"),nightHours:sum("nightHours"),vacationHours:sum("vacationHours"),sickHours:sum("sickHours"),gross:sum("gross"),deductions:sum("deductions"),net:sum("net"),monthlyPay:sum("monthlyPay"),quarterlyPay:sum("quarterlyPay"),lines:[...lines.values()]};
- },[months]);
+ const result=useMemo(()=>calculatePeriod(profile,year,firstMonth,monthCount),[profile,year,firstMonth,monthCount]);
  const money=(n:number,language:"uk"|"en"|"pl")=>n.toLocaleString(language==="en"?"en-GB":language==="pl"?"pl-PL":"uk-UA",{style:"currency",currency:"PLN"});
  const rangeLabel=period==="month"?format(month,"LLLL yyyy",{locale}):period==="quarter"?`Q${Math.floor(month.getMonth()/3)+1} · ${year}`:String(year);
  const move=(direction:number)=>setMonth(current=>period==="year"?new Date(current.getFullYear()+direction,current.getMonth(),1):addMonths(current,direction*(period==="quarter"?3:1)));
