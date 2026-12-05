@@ -59,6 +59,13 @@ const overtimeDay = calculateDay(p, 2026, 10, 2);
 near(overtimeDay.regular, 8, "evening shift regular hours");
 near(overtimeDay.overtime, 3, "overtime hours");
 near(overtimeDay.night, 3, "overtime overlapping night hours");
+const sunday = calculateDay(p, 2026, 10, 8);
+assert.equal(sunday.kind, "sun", "Sunday is recognized as Sunday");
+near(sunday.regular, 8, "Sunday shift regular hours");
+p.days["2026-11-15"] = { kind: "off", hours: 0, overtime: 2 };
+const offDayOvertime = calculateDay(p, 2026, 10, 15);
+near(offDayOvertime.overtime, 2, "overtime can be assigned on a day off");
+near(offDayOvertime.night, 0, "off-day overtime starts at 08:00");
 
 const nov = calculateMonth(p, 2026, 10);
 assert.equal(nov.daysWorked, 5);
