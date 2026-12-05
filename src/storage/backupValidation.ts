@@ -6,6 +6,7 @@ function isRecord(value:unknown):value is Record<string,any>{
 const finite=(v:unknown,min=0,max=1_000_000)=>typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max;
 const time=(v:unknown)=>typeof v==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
 const monthKey=(v:string)=>/^\d{4}-(0[1-9]|1[0-2])$/.test(v);
+const holidayKey=(v:string)=>{const m=/^(\\d{2})-(\\d{2})$/.exec(v);if(!m)return false;const d=new Date(Date.UTC(2000,+m[1]-1,+m[2]));return d.getUTCMonth()===+m[1]-1&&d.getUTCDate()===+m[2];};
 const dateKey=(v:string)=>{
  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return false;
  const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
@@ -30,6 +31,7 @@ export function isValidNativeBackup(raw:unknown):raw is {schema:"shift-c-backup"
    if(!isRecord(s)||typeof s.id!=="string"||!s.id||shiftIds.has(s.id)||typeof s.key!=="string"||typeof s.name!=="string"||!s.name.trim()||typeof s.color!=="string"||!s.color.trim()||!time(s.start)||!time(s.end)||!Number.isInteger(s.breakMinutes)||s.breakMinutes<0||s.breakMinutes>1440)return false;
    shiftIds.add(s.id);
   }
+  for(const key of ["overtime","saturday","sunday","holiday","night","vacation","sick"])if(!validRule(p.categories[key]))return false;
   for(const rule of Object.values(p.categories))if(!validRule(rule))return false;
   const allowanceIds=new Set<string>();
   for(const a of p.allowances){
