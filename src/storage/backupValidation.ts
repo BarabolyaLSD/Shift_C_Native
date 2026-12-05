@@ -24,7 +24,7 @@ export function isValidNativeBackup(raw:unknown):raw is {schema:"shift-c-backup"
  for(const [id,p] of Object.entries(data.profiles)){
   if(!isRecord(p)||typeof p.id!=="string"||p.id!==id||typeof p.name!=="string"||!p.name.trim()||typeof p.color!=="string"||!p.color.trim())return false;
   if(!finite(p.hourlyRate)||!finite(p.vacationHours)||!time(p.nightStart)||!time(p.nightEnd)||!Number.isInteger(p.quarterPayMonth)||p.quarterPayMonth<0||p.quarterPayMonth>2||typeof p.easterHolidays!=="boolean")return false;
-  if(!Array.isArray(p.holidays)||p.holidays.some((h:any)=>typeof h!=="string"||!/^\d{2}-\d{2}$/.test(h)||Number(h.slice(0,2))<1||Number(h.slice(0,2))>12||Number(h.slice(3))<1||Number(h.slice(3))>31))return false;
+  if(!Array.isArray(p.holidays)||p.holidays.some((h:any)=>typeof h!=="string"||!holidayKey(h)))return false;
   if(!Array.isArray(p.shifts)||!isRecord(p.days)||!isRecord(p.categories)||!Array.isArray(p.allowances)||!Array.isArray(p.deductions)||!isRecord(p.bonuses))return false;
   const shiftIds=new Set<string>();
   for(const s of p.shifts){
