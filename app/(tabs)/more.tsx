@@ -14,7 +14,8 @@ import {importLegacyBackup} from "../../src/storage/legacyImport";
 const money=(n:number)=>n.toLocaleString("pl-PL",{style:"currency",currency:"PLN"});
 export default function MoreScreen(){
  const{data,profile,updateProfile,replaceData}=useShiftData();
- const scheme=useColorScheme(),light=data.settings.theme==="light"||(data.settings.theme==="system"&&scheme==="light"),locale=dateLocale(data.settings.language);\n const t=(key:Parameters<typeof translate>[1])=>translate(data.settings.language,key);
+ const scheme=useColorScheme(),light=data.settings.theme==="light"||(data.settings.theme==="system"&&scheme==="light"),locale=dateLocale(data.settings.language);
+ const t=(key:Parameters<typeof translate>[1])=>translate(data.settings.language,key);
  const[month,setMonth]=useState(new Date());
  const[bonusName,setBonusName]=useState(t("newBonus"));
  const[bonusValue,setBonusValue]=useState("");
