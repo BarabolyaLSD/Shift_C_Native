@@ -26,7 +26,7 @@ The legacy web implementation is the behavioral source of truth until a native i
 - [x] Custom shift definitions (name, color, times; icon selection still pending)
 - [ ] Annual / sick / emergency / unpaid leave balances
 - [ ] Shift swap sharing
-- [x] Day notes on calendar entries (global note search remains pending)
+- [x] Day notes on calendar entries (global note search implemented and covered by CI)
 - [ ] Month / week / year overview
 - [ ] Notifications for upcoming shifts
 - [ ] Android home-screen widget
