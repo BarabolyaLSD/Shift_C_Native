@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const ts=require("typescript");
+const source=fs.readFileSync("src/domain/settings/validation.ts","utf8");
+const js=ts.transpile(source,{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020});
+const module={exports:{}};vm.runInNewContext(js,{module,exports:module.exports});
+const valid=["00:00","06:30","12:45","23:59"];
+const invalid=["24:00","12:60","7:30","7:3","-1:00","12.30","","25:15","99:99"];
+for(const value of valid)assert.equal(module.exports.isValidClockTime(value),true,value);
+for(const value of invalid)assert.equal(module.exports.isValidClockTime(value),false,value);
+console.log("Native settings validation tests passed.");
