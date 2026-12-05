@@ -18,6 +18,8 @@ const invalid=[
  {...backup,data:{...data,shownProfileIds:["missing"]}},
  {...backup,data:{...data,profiles:{p1:{...profile,hourlyRate:NaN}}}},
  {...backup,data:{...data,profiles:{p1:{...profile,nightStart:"25:99"}}}},
+ {...backup,data:{...data,profiles:{p1:{...profile,holidays:["02-31"]}}}},
+ {...backup,data:{...data,profiles:{p1:{...profile,categories:{overtime:profile.categories.overtime}}}}},
  {...backup,data:{...data,profiles:{p1:{...profile,shifts:[{...profile.shifts[0],breakMinutes:-1}]}}}},
  {...backup,data:{...data,profiles:{p1:{...profile,shifts:[profile.shifts[0],profile.shifts[0]]}}}},
  {...backup,data:{...data,profiles:{p1:{...profile,categories:{bad:{value:10,mode:"unknown",period:"m"}}}}}},
