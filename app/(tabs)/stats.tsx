@@ -22,7 +22,7 @@ export default function StatsScreen(){
  const rangeLabel=period==="month"?format(month,"LLLL yyyy",{locale}):period==="quarter"?`Q${Math.floor(month.getMonth()/3)+1} · ${year}`:String(year);
  const move=(direction:number)=>setMonth(current=>period==="year"?new Date(current.getFullYear()+direction,current.getMonth(),1):addMonths(current,direction*(period==="quarter"?3:1)));
  return <ScrollView style={[s.page,light&&{backgroundColor:"#F3F6FA"}]} contentContainerStyle={s.content}>
-  <Text style={s.eyebrow}>SHIFT_C · PAYROLL</Text>
+  <Text style={s.eyebrow}>{t("payrollEyebrow")}</Text>
   <Text style={[s.title,light&&{color:"#182334"}]}>{t("payrollTitle")}</Text>
   <View style={[s.periodSwitch,light&&{backgroundColor:"#E5EBF3"}]}>
    {(["month","quarter","year"] as Period[]).map(value=><Pressable key={value} onPress={()=>setPeriod(value)} style={[s.periodButton,period===value&&s.periodActive,light&&period===value&&{backgroundColor:"#FFFFFF"}]}><Text style={[s.periodText,period===value&&s.periodTextActive,light&&{color:period===value?"#182334":"#526174"}]}>{t(value==="month"?"periodMonth":value==="quarter"?"periodQuarter":"periodYear")}</Text></Pressable>)}
