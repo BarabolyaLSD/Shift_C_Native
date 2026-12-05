@@ -69,6 +69,8 @@ near(offDayOvertime.night, 0, "off-day overtime starts at 08:00");
 delete p.days["2026-11-15"];
 
 const nov = calculateMonth(p, 2026, 10);
+console.log("November daily paid hours:", Array.from({length:30},(_,i)=>{const x=calculateDay(p,2026,10,i+1);return x.regular+x.overtime?{day:i+1,kind:x.kind,regular:x.regular,overtime:x.overtime,total:x.regular+x.overtime}:null;}).filter(Boolean));
+console.log("Nov 15 saved entry after cleanup:", p.days["2026-11-15"]);
 assert.equal(nov.daysWorked, 5);
 near(nov.workHours, 43, "total paid work hours");
 near(nov.overtimeHours, 3, "monthly overtime");
