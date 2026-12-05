@@ -10,7 +10,8 @@
     "build:apk": "expo prebuild --platform android && cd android && ./gradlew assembleDebug",
     "typecheck": "tsc --noEmit",
     "test:native-pay": "node tests/native-pay.test.cjs",
-    "test:native-calendar": "node tests/native-calendar.test.cjs"
+    "test:native-calendar": "node tests/native-calendar.test.cjs",
+    "test:native-import": "node tests/native-import.test.cjs"
   },
   "dependencies": {
     "expo": "~55.0.11",
