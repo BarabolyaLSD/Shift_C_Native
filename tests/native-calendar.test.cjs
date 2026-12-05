@@ -9,7 +9,7 @@ const compiled = ts.transpileModule(source, {
 }).outputText;
 const moduleRef = { exports: {} };
 vm.runInNewContext(compiled, { module: moduleRef, exports: moduleRef.exports });
-const { buildMondayFirstMonthGrid } = moduleRef.exports;
+const { buildMondayFirstMonthGrid, buildMonthGrid } = moduleRef.exports;
 
 for (let month = 0; month < 12; month++) {
   const year = 2026;
@@ -26,4 +26,8 @@ const november = buildMondayFirstMonthGrid(2026,10);
 assert.equal(november[6],1,"Sunday month start is placed in the Sunday column");
 assert.equal(november[13],8,"the next Sunday remains in the Sunday column");
 assert.equal(november[20],15,"every Sunday stays in the last column");
+const sundayFirst=buildMonthGrid(2026,10,"sunday");
+assert.equal(sundayFirst[0],1,"Sunday-first grid places a Sunday on the first column");
+assert.equal(sundayFirst[1],2,"Monday follows Sunday in Sunday-first layout");
+assert.equal(sundayFirst[7],8,"the next Sunday remains in the first column");
 console.log("Native calendar grid tests passed.");
