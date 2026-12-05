@@ -78,6 +78,9 @@ jobs:
       - name: Native settings validation tests
         run: npm run test:native-settings-validation
 
+      - name: Native calendar note search tests
+        run: npm run test:native-note-search
+
       - name: TypeScript check
         run: npm run typecheck
 
