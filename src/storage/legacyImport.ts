@@ -3,6 +3,7 @@ import {DEFAULT_PROFILE,EMPTY_DATA,Profile,ShiftCalendarData,ShiftDay} from "./t
 const categoryMap:Record<string,string>={ot:"overtime",night:"night",sat:"saturday",sun:"sunday",hol:"holiday",vac:"vacation",sick:"sick"};
 const number=(v:any,fallback=0)=>Number.isFinite(Number(v))?Number(v):fallback;
 const timeMinutes=(v:string)=>{const [h,m]=String(v||"0:0").split(":").map(Number);return (h||0)*60+(m||0);};
+const validDateKey=(date:string)=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return false;const d=new Date(date+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===date;};
 const shiftHours=(shift:any)=>{const start=timeMinutes(shift.s),end=timeMinutes(shift.e);const duration=((end-start+1440)%1440)||1440;return Math.max(0,duration/60-number(shift.b)/60);};
 
 function mapProfile(old:any,index:number):Profile{
@@ -15,7 +16,7 @@ function mapProfile(old:any,index:number):Profile{
  const bonuses:Profile["bonuses"]={};
  for(const [month,items] of Object.entries(old.bonus||{})){if(/^\d{4}-\d{2}$/.test(month)&&Array.isArray(items))bonuses[month]=items.map((b:any,i:number)=>({id:String(b.id||"legacy-bonus-"+month+"-"+i),name:String(b.n||b.name||"Премія"),value:number(b.v??b.value),period:b.p==="q"?"q":"m"}));}
  const days:Record<string,ShiftDay>={};
- for(const [date,raw] of Object.entries(old.days||{})){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!raw||typeof raw!=="object")continue;const d:any=raw;const token=String(d.s||"OFF");const kind=token==="VAC"?"vacation":token==="SICK"?"sick":token==="OFF"?"off":shifts.some(s=>s.id===token)?token:shifts.find(s=>s.key===token)?.id||token;const shift=shifts.find(s=>s.id===kind);days[date]={kind,hours:shift?shiftHours({s:shift.start,e:shift.end,b:shift.breakMinutes}):kind==="vacation"||kind==="sick"?number(old.vh,p.vacationHours):0,...(number(d.x)>0?{overtime:number(d.x)}:{}),...(d.h!=null?{holidayOverride:!!d.h}:{})};}
+ for(const [date,raw] of Object.entries(old.days||{})){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!raw||typeof raw!=="object")continue;const d:any=raw;const token=String(d.s||"OFF");const kind=token==="VAC"?"vacation":token==="SICK"?"sick":token==="OFF"?"off":shifts.some(s=>s.id===token)?token:shifts.find(s=>s.key===token)?.id||token;const shift=shifts.find(s=>s.id===kind);days[date]={kind,hours:shift?shiftHours({s:shift.start,e:shift.end,b:shift.breakMinutes}):kind==="vacation"||kind==="sick"?number(old.vh,p.vacationHours):0,...(number(d.x)>0?{overtime:number(d.x)}:{}),...(d.h!=null?{holidayOverride:!!d.h}:{}),...(typeof d.n==="string"&&d.n.trim()?{note:d.n.trim()}:{})};}
  return {...p,id:String(old.id||"legacy-profile-"+index),name:String(old.name||"Профіль "+(index+1)),color:String(old.col||old.color||p.color),hourlyRate:number(old.rate,p.hourlyRate),nightStart:String(old.nS||p.nightStart),nightEnd:String(old.nE||p.nightEnd),vacationHours:number(old.vh,p.vacationHours),quarterPayMonth:Math.min(2,Math.max(0,number(old.qo,p.quarterPayMonth))),easterHolidays:old.easter==null?p.easterHolidays:!!old.easter,holidays:String(old.hol||p.holidays.join(",")).split(/[ ,;]+/).filter(Boolean),shifts,categories,allowances,deductions,bonuses,days};
 }
 
