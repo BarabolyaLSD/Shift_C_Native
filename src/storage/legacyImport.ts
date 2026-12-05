@@ -37,8 +37,8 @@ export function importLegacyBackup(raw:any):ShiftCalendarData|null{
  if(!ids.length)return null;
  const activeOld=String(raw.active||raw.act||"");
  const active=importedIds[activeOld]||ids[0];
- const shownProfileIds=Array.isArray(raw.show)
-  ? [...new Set(raw.show.map((id:any)=>importedIds[String(id)]).filter((id:string|undefined):id is string=>!!id&&id!==active))]
+ const shownProfileIds:string[]=Array.isArray(raw.show)
+  ? Array.from(new Set<string>((raw.show as any[]).map((id:any)=>importedIds[String(id)]).filter((id:string|undefined):id is string=>!!id&&id!==active)))
   : [];
  return {...EMPTY_DATA,profiles,activeProfileId:active,shownProfileIds,updatedAt:new Date().toISOString()};
 }
