@@ -64,6 +64,9 @@ jobs:
       - name: Native partial backup import tests
         run: npm run test:native-partial-import
 
+      - name: Localization dictionary tests
+        run: npm run test:native-i18n
+
       - name: TypeScript check
         run: npm run typecheck
 
