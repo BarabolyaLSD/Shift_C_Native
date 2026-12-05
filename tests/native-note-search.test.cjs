@@ -19,6 +19,6 @@ assert.deepEqual(JSON.parse(JSON.stringify(search(days," call "))),[
  {date:"2026-02-01",note:"CALL supplier"}
 ]);
 assert.deepEqual(JSON.parse(JSON.stringify(search(days,"appointment"))),[{date:"2026-01-15",note:"Doctor appointment"}]);
-assert.deepEqual(search(days,"   "),[]);
-assert.deepEqual(search({}, "anything"),[]);
+assert.deepEqual(JSON.parse(JSON.stringify(search(days,"   "))),[]);
+assert.deepEqual(JSON.parse(JSON.stringify(search({}, "anything"))),[]);
 console.log("Native calendar note search tests passed.");
