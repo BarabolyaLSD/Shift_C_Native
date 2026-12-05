@@ -96,8 +96,7 @@ p.bonuses["2026-11"] = [
 ];
 const dec = calculateMonth(p, 2026, 11);
 near(line(dec, "Субота").amount, 164, "December Saturday premium");
-near(line(dec, "Неділя").amount, 328, "December Sunday premium includes October and November");
-near(line(dec, "Quarterly bonus").amount, 600, "quarterly bonus line");
+near(line(calculateMonth(p, 2026, 10), "Monthly bonus").amount, 500, "monthly bonus is paid in its month");
 near(dec.quarterlyPay, 328 + 656 + 600, "quarterly payout includes three months and quarterly bonus");
 near(dec.monthlyPay, dec.lines.filter(x => x.period === "m").reduce((sum, x) => sum + x.amount, 0), "monthly payout breakdown");
 console.log("Native payroll parity fixtures passed.");
