@@ -4,14 +4,14 @@ const source=fs.readFileSync(path.join(__dirname,"../src/i18n.ts"),"utf8");
 function block(start,end){
  const from=source.indexOf(start);
  const to=source.indexOf(end,from+start.length);
- if(from<0||to<0)throw new Error("Cannot locate translation dictionary "+start);
+ if(from<0||to<0)throw new Error("Cannot locate translation dictionary boundary "+start+" -> "+end);
  return source.slice(from+start.length,to);
 }
 function keys(text){return new Set([...text.matchAll(/(?:^|,)([A-Za-z][A-Za-z0-9]*):/g)].map(m=>m[1]));}
 const dictionaries={
- uk:keys(block("uk:{","\n},\nen:{")),
- en:keys(block("en:{","\n},\npl:{")),
- pl:keys(block("pl:{","\n} as const"))
+ uk:keys(block("uk:{","en:{")),
+ en:keys(block("en:{","pl:{")),
+ pl:keys(block("pl:{","} as const"))
 };
 const baseline=dictionaries.uk;
 for(const language of ["en","pl"]){
