@@ -61,6 +61,9 @@ jobs:
       - name: Native legacy backup import tests
         run: npm run test:native-import
 
+      - name: Native partial backup import tests
+        run: npm run test:native-partial-import
+
       - name: TypeScript check
         run: npm run typecheck
 
