@@ -16,7 +16,7 @@ The legacy web implementation is the behavioral source of truth until a native i
 - [x] Profile overlay behavior and selected-profile precedence (persisted visibility toggles; active profile remains editable and other profiles appear as secondary markers)
 - [ ] Backup JSON export/import, preview, merge and replace (legacy all/profile import converter is covered by native regression fixtures; legacy day-only/month-only imports support fill, merge and replace modes; full round-trip validation and internal backup storage remain pending)
 - [ ] Internal backup storage
-- [ ] Ukrainian, English and Polish translations (shared dictionary plus localized tabs, calendar labels, weekday names, date formats and most advanced-data labels implemented; remaining system messages and exports need final language audit)
+- [ ] Ukrainian, English and Polish translations (shared dictionary covers every key used by the advanced-data screen; labels, validation messages, import/export dialogs and reports are localized. Form fields start empty so switching language cannot leave stale translated placeholder text in saved values; final device-level language audit remains pending)
 - [ ] Themes, interface styles and accent colors (preference is persisted; initial light/system palette overrides are applied; full palette and contrast audit remains pending)
 
 ## ShiftCalendar — evaluate and integrate
