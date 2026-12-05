@@ -6,7 +6,7 @@ function isRecord(value:unknown):value is Record<string,any>{
 const finite=(v:unknown,min=0,max=1_000_000)=>typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max;
 const time=(v:unknown)=>typeof v==="string"&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(v);
 const monthKey=(v:string)=>/^\d{4}-(0[1-9]|1[0-2])$/.test(v);
-const holidayKey=(v:string)=>{const m=/^(\\d{2})-(\\d{2})$/.exec(v);if(!m)return false;const d=new Date(Date.UTC(2000,+m[1]-1,+m[2]));return d.getUTCMonth()===+m[1]-1&&d.getUTCDate()===+m[2];};
+const holidayKey=(v:string)=>{const m=/^(\d{2})-(\d{2})$/.exec(v);if(!m)return false;const d=new Date(Date.UTC(2000,+m[1]-1,+m[2]));return d.getUTCMonth()===+m[1]-1&&d.getUTCDate()===+m[2];};
 const dateKey=(v:string)=>{
  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);if(!m)return false;
  const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
