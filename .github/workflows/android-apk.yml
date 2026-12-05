@@ -58,6 +58,9 @@ jobs:
       - name: Native calendar grid tests
         run: npm run test:native-calendar
 
+      - name: Native legacy backup import tests
+        run: npm run test:native-import
+
       - name: TypeScript check
         run: npm run typecheck
 
