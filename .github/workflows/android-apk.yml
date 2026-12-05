@@ -55,6 +55,9 @@ jobs:
       - name: Native payroll parity tests
         run: npm run test:native-pay
 
+      - name: Native calendar grid tests
+        run: npm run test:native-calendar
+
       - name: TypeScript check
         run: npm run typecheck
 
