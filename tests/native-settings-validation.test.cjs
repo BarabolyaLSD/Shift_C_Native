@@ -8,5 +8,5 @@ const sandboxModule={exports:{}};vm.runInNewContext(js,{module:sandboxModule,exp
 const valid=["00:00","06:30","12:45","23:59"];
 const invalid=["24:00","12:60","7:30","7:3","-1:00","12.30","","25:15","99:99"];
 for(const value of valid)assert.equal(sandboxModule.exports.isValidClockTime(value),true,value);
-for(const value of invalid)assert.equal(module.exports.isValidClockTime(value),false,value);
+for(const value of invalid)assert.equal(sandboxModule.exports.isValidClockTime(value),false,value);
 console.log("Native settings validation tests passed.");
