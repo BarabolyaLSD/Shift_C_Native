@@ -1,10 +1,11 @@
 import {useMemo,useState} from "react";
+import * as Haptics from "expo-haptics";
 import {Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useColorScheme} from "react-native";
 import {addMonths,eachDayOfInterval,endOfMonth,format,startOfMonth,subMonths} from "date-fns";
 import {dateLocale,translate,weekdayLabels} from "../../src/i18n";
 import {useShiftData} from "../../src/hooks/ShiftDataContext";
 import {toDateKey} from "../../src/domain/calendar/dateKey";
-import {buildMondayFirstMonthGrid} from "../../src/domain/calendar/calendarGrid";
+import {buildMonthGrid} from "../../src/domain/calendar/calendarGrid";
 import {searchDayNotes} from "../../src/domain/calendar/noteSearch";
 
 const SPECIAL=[{id:"off",color:"#334155"},{id:"vacation",color:"#279B75"},{id:"sick",color:"#B45B68"}];
@@ -17,11 +18,11 @@ export default function CalendarScreen(){
  const scheme=useColorScheme();const light=data.settings.theme==="light"||(data.settings.theme==="system"&&scheme==="light");const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang),specialDays=SPECIAL.map(x=>({...x,label:t(x.id as "off"|"vacation"|"sick"),symbol:t((x.id+"Symbol") as "offSymbol"|"vacationSymbol"|"sickSymbol")}));
  const days=useMemo(()=>eachDayOfInterval({start:startOfMonth(month),end:endOfMonth(month)}),[month]);
  const overlayProfiles=Object.values(data.profiles).filter(p=>p.id!==profile.id&&(data.shownProfileIds||[]).includes(p.id));
- const calendarCells=buildMondayFirstMonthGrid(month.getFullYear(),month.getMonth());
+ const calendarCells=buildMonthGrid(month.getFullYear(),month.getMonth(),data.settings.weekStart||"monday");
  const noteResults=useMemo(()=>searchDayNotes(profile.days,noteQuery).slice(0,10),[profile.days,noteQuery]);
  const openNoteResult=(dateKey:string)=>{const date=new Date(dateKey+"T12:00:00");setMonth(new Date(date.getFullYear(),date.getMonth(),1));setSelectedKey(dateKey);};
  const selected=selectedKey?profile.days[selectedKey]:undefined;
- const choose=(date:Date)=>setSelectedKey(toDateKey(date));
+ const choose=(date:Date)=>{if(data.settings.haptics)Haptics.selectionAsync().catch(()=>{});setSelectedKey(toDateKey(date));};
  const assign=(id:string)=>{if(!selectedKey)return;const shift=profile.shifts.find(s=>s.id===id);if(shift){setDay(selectedKey,{kind:shift.id,hours:hoursFor(shift.start,shift.end,shift.breakMinutes),overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride,note:selected?.note});}else{const special=specialDays.find(x=>x.id===id);if(special)setDay(selectedKey,{kind:id,hours:0,overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride,note:selected?.note});}setSelectedKey(null);};
  const updateSelected=(patch:{overtime?:number;holidayOverride?:boolean;note?:string})=>{if(!selectedKey)return;setDay(selectedKey,{...(selected||{kind:"off",hours:0}),...patch});};
  const clear=()=>{if(selectedKey)setDay(selectedKey,null);setSelectedKey(null);};
@@ -34,7 +35,7 @@ export default function CalendarScreen(){
   {Object.values(data.profiles).length>1?<View style={s.profileOverlay}><Text style={s.overlayCaption}>{t("overlayProfiles")}</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:7}}>{Object.values(data.profiles).filter(p=>p.id!==profile.id).map(p=>{const shown=overlayProfiles.some(x=>x.id===p.id);return <Pressable key={p.id} onPress={()=>setProfileShown(p.id,!shown)} style={[s.overlayToggle,{borderColor:p.color,backgroundColor:shown?p.color+"30":"transparent"}]}><View style={[s.overlayDot,{backgroundColor:p.color}]}/><Text style={[s.overlayText,light&&{color:"#334155"}]}>{p.name}</Text><Text style={s.overlayMark}>{shown?"✓":"＋"}</Text></Pressable>;})}</ScrollView></View>:null}
   <View style={s.monthRow}><Pressable onPress={()=>setMonth(subMonths(month,1))} style={s.arrow}><Text style={s.arrowText}>‹</Text></Pressable><Text style={[s.month,light&&{color:"#182334"}]}>{format(month,"LLLL yyyy",{locale})}</Text><Pressable onPress={()=>setMonth(addMonths(month,1))} style={s.arrow}><Text style={s.arrowText}>›</Text></Pressable></View>
   <Text style={s.hint}>{ready?t("tapDay"):t("loading")}</Text>
-  <View style={s.week}>{weekdayLabels(lang).map(d=><Text key={d} style={s.weekDay}>{d}</Text>)}</View>
+  <View style={s.week}>{weekdayLabels(lang,data.settings.weekStart||"monday").map(d=><Text key={d} style={s.weekDay}>{d}</Text>)}</View>
   <View style={s.grid}>{calendarCells.map((dayNumber,index)=>{if(dayNumber===null)return <View key={"b"+index} style={s.empty}/>;const date=days[dayNumber-1],key=toDateKey(date),day=profile.days[key],color=day?colorFor(day.kind):undefined,overlays=overlayProfiles.filter(p=>p.days[key]);return <Pressable key={key} onPress={()=>choose(date)} accessibilityRole="button" accessibilityLabel={`${format(date,"d MMMM yyyy",{locale})}${day?.note?", "+t("dayNote"):""}${overlays.length?", "+overlays.map(p=>p.name).join(", "):""}`} style={[s.cell,color?{borderColor:color,backgroundColor:color+"22"}:null]}><Text style={[s.day,light&&{color:"#182334"}]}>{format(date,"d")}</Text>{day?<Text style={s.shift}>{labelFor(day.kind)}</Text>:null}{!day&&overlays.length?overlays.slice(0,2).map(p=><Text key={p.id} numberOfLines={1} style={[s.overlayShift,{color:p.color}]}>{p.shifts.find(sh=>sh.id===p.days[key].kind)?.key||specialDays.find(x=>x.id===p.days[key].kind)?.symbol||t("shiftAbbrev")} · {p.name}</Text>):null}{day&&overlays.length?<View style={s.overlayDots}>{overlays.slice(0,4).map(p=><View key={p.id} style={[s.overlayMiniDot,{backgroundColor:p.color}]}/>)}</View>:null}{day?.overtime?<Text style={s.extra}>+{day.overtime} {t("hoursShort")}</Text>:null}{day?.holidayOverride?<Text style={s.extra}>{t("holidayShort")}</Text>:null}{day?.note?<Text style={s.extra}>✎</Text>:null}</Pressable>;})}</View>
   <View style={s.legend}>{profile.shifts.map(sh=><View key={sh.id} style={s.legendItem}><View style={[s.dot,{backgroundColor:sh.color}]}/><Text style={s.legendText}>{sh.name}</Text></View>)}{specialDays.map(x=><View key={x.id} style={s.legendItem}><View style={[s.dot,{backgroundColor:x.color}]}/><Text style={s.legendText}>{x.label}</Text></View>)}</View>
  </ScrollView>
