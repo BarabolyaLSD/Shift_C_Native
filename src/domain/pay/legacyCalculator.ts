@@ -11,3 +11,25 @@ function monthLines(p:Profile,y:number,m:number){const map=new Map<string,Line>(
 const mk=`${y}-${pad(m+1)}`;p.allowances.forEach(a=>add("allow:"+a.id,a.name,a.mode==="hour"?work:0,a.overrides[mk]??(a.scope==="selected"?0:a.mode==="hour"?a.value*work:a.mode==="day"?a.value*worked:a.value),a.period,a.mode==="day"?workedDays:undefined));(p.bonuses[mk]||[]).forEach(b=>add("bonus:"+b.id,b.name,0,b.value,b.period));return{lines:[...map.values()],worked,work,ot,night,vac,sick};}
 export type MonthCalculation={year:number;month:number;daysWorked:number;workHours:number;overtimeHours:number;nightHours:number;vacationHours:number;sickHours:number;gross:number;deductions:number;net:number;monthlyPay:number;quarterlyPay:number;lines:{name:string;hours:number;days:number;amount:number;period:"m"|"q"}[]};
 export function calculateMonth(p:Profile,y:number,m:number):MonthCalculation{const cur=monthLines(p,y,m);let monthly=0,quarterly=0;cur.lines.forEach(x=>{if(x.period==="m")monthly+=x.amount;});if(m%3===p.quarterPayMonth){for(let off=2;off>=0;off--){let yy=y,mm=m-off;if(mm<0){mm+=12;yy--;}const ls=off===0?cur.lines:monthLines(p,yy,mm).lines;ls.forEach(x=>{if(x.period==="q")quarterly+=x.amount;});}}const gross=r2(monthly+quarterly),ded=r2(p.deductions.reduce((s,d)=>s+(d.mode==="percent"?gross*d.value/100:d.value),0));return{year:y,month:m,daysWorked:cur.worked,workHours:r2(cur.work),overtimeHours:r2(cur.ot),nightHours:r2(cur.night),vacationHours:r2(cur.vac),sickHours:r2(cur.sick),gross,deductions:ded,net:r2(gross-ded),monthlyPay:r2(monthly),quarterlyPay:r2(quarterly),lines:cur.lines.map(x=>({name:x.name,hours:r2(x.hours),days:x.days.size,amount:r2(x.amount),period:x.period}))};}
+
+export function calculatePeriod(p:Profile,y:number,startMonth:number,count:number):MonthCalculation{
+ const months=Array.from({length:Math.max(1,Math.min(12,count))},(_,i)=>{
+  const absolute=startMonth+i;
+  return calculateMonth(p,y+Math.floor(absolute/12),((absolute%12)+12)%12);
+ });
+ const sum=(key:"daysWorked"|"workHours"|"overtimeHours"|"nightHours"|"vacationHours"|"sickHours"|"gross"|"deductions"|"net"|"monthlyPay"|"quarterlyPay")=>months.reduce((total,item)=>total+item[key],0);
+ const lines=new Map<string,{name:string;hours:number;days:number;amount:number;period:"m"|"q"}>();
+ months.forEach(item=>item.lines.forEach(line=>{
+  const key=line.period+":"+line.name;
+  const current=lines.get(key)||{name:line.name,hours:0,days:0,amount:0,period:line.period};
+  current.hours+=line.hours;current.days+=line.days;current.amount+=line.amount;lines.set(key,current);
+ }));
+ return{
+  year:y,month:startMonth,
+  daysWorked:sum("daysWorked"),workHours:r2(sum("workHours")),overtimeHours:r2(sum("overtimeHours")),
+  nightHours:r2(sum("nightHours")),vacationHours:r2(sum("vacationHours")),sickHours:r2(sum("sickHours")),
+  gross:r2(sum("gross")),deductions:r2(sum("deductions")),net:r2(sum("net")),
+  monthlyPay:r2(sum("monthlyPay")),quarterlyPay:r2(sum("quarterlyPay")),
+  lines:[...lines.values()].map(line=>({...line,hours:r2(line.hours),amount:r2(line.amount)}))
+ };
+}
