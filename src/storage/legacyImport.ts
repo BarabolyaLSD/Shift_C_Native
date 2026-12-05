@@ -42,3 +42,27 @@ export function importLegacyBackup(raw:any):ShiftCalendarData|null{
   : [];
  return {...EMPTY_DATA,profiles,activeProfileId:active,shownProfileIds,updatedAt:new Date().toISOString()};
 }
+
+
+export type LegacyDayImport={days:Record<string,ShiftDay>;period:"all"|string};
+export function importLegacyDays(raw:any,profile:Profile):LegacyDayImport|null{
+ if(!raw||raw.app!=="shift-calendar"||!(raw.kind==="days"||raw.kind==="month")||!raw.days||typeof raw.days!=="object"||Array.isArray(raw.days))return null;
+ const period=raw.kind==="month"?String(raw.period||""):"all";
+ if(raw.kind==="month"&&!/^\\d{4}-(0[1-9]|1[0-2])$/.test(period))return null;
+ const days:Record<string,ShiftDay>={};
+ for(const [date,value] of Object.entries(raw.days)){
+  if(!/^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$/.test(date))continue;
+  const parsed=new Date(date+"T00:00:00Z");
+  if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)continue;
+  if(raw.kind==="month"&&date.slice(0,7)!==period)continue;
+  if(!value||typeof value!=="object"||Array.isArray(value))continue;
+  const d:any=value,token=String(d.s||"OFF");
+  const shift=profile.shifts.find(s=>s.id===token||s.key===token);
+  const kind=token==="VAC"?"vacation":token==="SICK"?"sick":token==="OFF"?"off":shift?.id;
+  if(!kind)continue;
+  const hours=shift?shiftHours({s:shift.start,e:shift.end,b:shift.breakMinutes}):kind==="vacation"||kind==="sick"?profile.vacationHours:0;
+  days[date]={kind,hours,...(number(d.x)>0?{overtime:number(d.x)}:{}),...(d.h!=null?{holidayOverride:!!d.h}:{}),...(typeof d.n==="string"&&d.n.trim()?{note:d.n.trim()}: {})};
+ }
+ if(!Object.keys(days).length)return null;
+ return {days,period};
+}
