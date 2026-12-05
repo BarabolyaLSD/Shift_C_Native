@@ -3,6 +3,7 @@ name: Android APK
 
 # Keep only the newest build for each branch or pull request.
 # Direct native-vs-legacy payroll parity is part of the release gate.
+# Include overtime line-day and payout-period regression checks.
 concurrency:
   group: android-apk-${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
