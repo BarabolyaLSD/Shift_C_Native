@@ -66,6 +66,7 @@ p.days["2026-11-15"] = { kind: "off", hours: 0, overtime: 2 };
 const offDayOvertime = calculateDay(p, 2026, 10, 15);
 near(offDayOvertime.overtime, 2, "overtime can be assigned on a day off");
 near(offDayOvertime.night, 0, "off-day overtime starts at 08:00");
+delete p.days["2026-11-15"];
 
 const nov = calculateMonth(p, 2026, 10);
 assert.equal(nov.daysWorked, 5);
