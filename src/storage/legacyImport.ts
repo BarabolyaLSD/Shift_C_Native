@@ -22,7 +22,23 @@ function mapProfile(old:any,index:number):Profile{
 export function importLegacyBackup(raw:any):ShiftCalendarData|null{
  if(!raw||raw.app!=="shift-calendar"||!["all","profile"].includes(raw.kind)||!Array.isArray(raw.profiles)||!raw.profiles.length)return null;
  const profiles:Record<string,Profile>={};
- raw.profiles.forEach((p:any,i:number)=>{const mapped=mapProfile(p,i);profiles[mapped.id]=mapped;});
- const ids=Object.keys(profiles);const activeOld=raw.active||raw.act;const active=activeOld&&profiles[activeOld]?activeOld:ids[0];
- return {...EMPTY_DATA,profiles,activeProfileId:active,updatedAt:new Date().toISOString()};
+ const importedIds:Record<string,string>={};
+ raw.profiles.forEach((p:any,i:number)=>{
+  if(!p||typeof p!=="object"||Array.isArray(p))return;
+  const mapped=mapProfile(p,i);
+  const originalId=String(p.id||mapped.id);
+  let id=mapped.id,duplicate=1;
+  while(profiles[id]){duplicate++;id=`${mapped.id}-import-${duplicate}`;}
+  mapped.id=id;
+  profiles[id]=mapped;
+  if(!importedIds[originalId])importedIds[originalId]=id;
+ });
+ const ids=Object.keys(profiles);
+ if(!ids.length)return null;
+ const activeOld=String(raw.active||raw.act||"");
+ const active=importedIds[activeOld]||ids[0];
+ const shownProfileIds=Array.isArray(raw.show)
+  ? [...new Set(raw.show.map((id:any)=>importedIds[String(id)]).filter((id:string|undefined):id is string=>!!id&&id!==active))]
+  : [];
+ return {...EMPTY_DATA,profiles,activeProfileId:active,shownProfileIds,updatedAt:new Date().toISOString()};
 }
