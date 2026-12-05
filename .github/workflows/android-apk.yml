@@ -67,6 +67,9 @@ jobs:
       - name: Localization dictionary tests
         run: npm run test:native-i18n
 
+      - name: Native backup validation tests
+        run: npm run test:native-backup-validation
+
       - name: TypeScript check
         run: npm run typecheck
 
