@@ -55,6 +55,9 @@ jobs:
       - name: Native payroll parity tests
         run: npm run test:native-pay
 
+      - name: Direct legacy vs native payroll parity
+        run: npm run test:native-legacy-parity
+
       - name: Native calendar grid tests
         run: npm run test:native-calendar
 
