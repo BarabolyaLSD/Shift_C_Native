@@ -3,7 +3,7 @@ import {DEFAULT_PROFILE,EMPTY_DATA,Profile,ShiftCalendarData,ShiftDay} from "./t
 const categoryMap:Record<string,string>={ot:"overtime",night:"night",sat:"saturday",sun:"sunday",hol:"holiday",vac:"vacation",sick:"sick"};
 const number=(v:any,fallback=0)=>Number.isFinite(Number(v))?Number(v):fallback;
 const timeMinutes=(v:string)=>{const [h,m]=String(v||"0:0").split(":").map(Number);return (h||0)*60+(m||0);};
-const validDateKey=(date:string)=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return false;const d=new Date(date+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===date;};
+const validDateKey=(date:string)=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return false;const d=new Date(date+"T00:00:00Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===date;};
 const shiftHours=(shift:any)=>{const start=timeMinutes(shift.s),end=timeMinutes(shift.e);const duration=((end-start+1440)%1440)||1440;return Math.max(0,duration/60-number(shift.b)/60);};
 
 function mapProfile(old:any,index:number):Profile{
