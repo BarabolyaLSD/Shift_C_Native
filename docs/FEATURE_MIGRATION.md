@@ -13,7 +13,7 @@ The legacy web implementation is the behavioral source of truth until a native i
 - [x] Quarterly payout/deferred premium logic (recurring quarter cycle; verification pending)
 - [x] Percent and fixed deductions
 - [x] Month / quarter / year totals and per-category accounting (shared period calculator and native regression fixtures added)
-- [ ] Profile overlay behavior and selected-profile precedence
+- [x] Profile overlay behavior and selected-profile precedence (persisted visibility toggles; active profile remains editable and other profiles appear as secondary markers)
 - [ ] Backup JSON export/import, preview, merge and replace (native import supports legacy Shift_C all/profile JSON; preview/merge still pending)
 - [ ] Internal backup storage
 - [ ] Ukrainian, English and Polish translations (shared dictionary plus localized tabs, calendar labels, weekday names, date formats and most advanced-data labels implemented; remaining system messages and exports need final language audit)
