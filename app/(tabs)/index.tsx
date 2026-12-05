@@ -16,7 +16,7 @@ export default function CalendarScreen(){
  const offset=(startOfMonth(month).getDay()+6)%7;
  const selected=selectedKey?profile.days[selectedKey]:undefined;
  const choose=(date:Date)=>setSelectedKey(toDateKey(date));
- const assign=(id:string)=>{if(!selectedKey)return;const shift=profile.shifts.find(s=>s.id===id);if(shift){setDay(selectedKey,{kind:shift.id,hours:hoursFor(shift.start,shift.end,shift.breakMinutes),overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride,note:selected?.note});}else{const special=specialDays.find(x=>x.id===id);if(special)setDay(selectedKey,{kind:id,hours:0,overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride});}setSelectedKey(null);};
+ const assign=(id:string)=>{if(!selectedKey)return;const shift=profile.shifts.find(s=>s.id===id);if(shift){setDay(selectedKey,{kind:shift.id,hours:hoursFor(shift.start,shift.end,shift.breakMinutes),overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride,note:selected?.note});}else{const special=specialDays.find(x=>x.id===id);if(special)setDay(selectedKey,{kind:id,hours:0,overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride,note:selected?.note});}setSelectedKey(null);};
  const updateSelected=(patch:{overtime?:number;holidayOverride?:boolean;note?:string})=>{if(!selectedKey)return;setDay(selectedKey,{...(selected||{kind:"off",hours:0}),...patch});};
  const clear=()=>{if(selectedKey)setDay(selectedKey,null);setSelectedKey(null);};
  const labelFor=(kind:string)=>profile.shifts.find(s=>s.id===kind)?.key||SPECIAL.find(x=>x.id===kind)?.symbol||"ЗМ";
