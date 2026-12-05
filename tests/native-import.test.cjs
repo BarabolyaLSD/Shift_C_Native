@@ -89,7 +89,7 @@ assert.equal(p.deductions[1].mode, "fixed");
 assert.equal(p.bonuses["2026-11"][0].value, 300);
 assert.equal(p.bonuses["2026-11"][0].period, "q");
 assert.deepEqual({ ...p.days["2026-11-02"] }, {
-  kind: "shift", hours: 11.5, overtime: 2, holidayOverride: true,
+  kind: "S1", hours: 11.5, overtime: 2, holidayOverride: true,
 });
 assert.equal(p.days["2026-11-03"].kind, "S1", "legacy shift keys map back to native shift IDs");
 assert.equal(p.days["2026-11-04"].kind, "vacation");
