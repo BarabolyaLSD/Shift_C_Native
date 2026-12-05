@@ -1,6 +1,11 @@
 
 name: Android APK
 
+# Keep only the newest build for each branch or pull request.
+concurrency:
+  group: android-apk-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   pull_request:
