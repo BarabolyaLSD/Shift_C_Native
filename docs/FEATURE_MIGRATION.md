@@ -4,7 +4,7 @@ The legacy web implementation is the behavioral source of truth until a native i
 
 ## Shift_C — migrate and verify
 
-The current native-vs-legacy payroll parity fixture passes in CI. Release APK build #145 completed successfully; physical-device checks remain separate.
+The current native-vs-legacy payroll parity fixture passes in CI. Release APK build #151 completed successfully before this preferences batch; a fresh build is required for the latest changes. Physical-device checks remain separate.
 
 - [x] Profile creation, editing, deletion, switching and isolated settings
 - [x] Calendar days and all shift categories (automated Monday-first grid coverage; on-device Sunday selection still needs confirmation)
@@ -19,7 +19,7 @@ The current native-vs-legacy payroll parity fixture passes in CI. Release APK bu
 - [x] Backup JSON export/import, preview, merge and replace (legacy all/profile and day-only/month-only imports covered by CI; native backup validation, merge/replace and internal restore implemented; physical-device round-trip still pending)
 - [x] Internal backup storage (private app directory, newest 10 snapshots retained, restore/delete controls; device-level round-trip test pending)
 - [x] Ukrainian, English and Polish translations (all current dictionary keys covered by tests; final device-level language audit remains pending)
-- [ ] Themes, interface styles and accent colors (dark/light/system palettes now cover settings and data screens; accent-color selection and full contrast/device audit remain pending)
+- [x] Themes, interface styles and accent colors (dark/light/system, five accent presets, configurable week start and haptic day selection; full contrast/device audit remains pending)
 
 ## ShiftCalendar — evaluate and integrate
 
@@ -33,8 +33,8 @@ The current native-vs-legacy payroll parity fixture passes in CI. Release APK bu
 - [ ] Notifications for upcoming shifts
 - [ ] Android home-screen widget
 - [ ] CSV import; [x] CSV export and PDF export
-- [ ] Currency and week-start preferences
-- [ ] Haptic feedback and accessibility labels
+- [ ] Currency preference (currency conversion/rates need an explicit source); [x] Configurable Monday/Sunday week start
+- [x] Haptic feedback preference for calendar day selection; [ ] Full accessibility-label audit
 
 ## Release gates
 
