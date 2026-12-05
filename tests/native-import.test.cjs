@@ -54,12 +54,13 @@ const backup = {
       ded: [{ n: "Податок", m: "%", v: 12 }, { n: "Фікс", m: "fix", v: 50 }],
       bonus: { "2026-11": [{ n: "Премія", v: 300, p: "q" }] },
       days: {
-        "2026-11-02": { s: "S1", x: 2, h: true },
+        "2026-11-02": { s: "S1", x: 2, h: true, n: "Нічна заміна" },
         "2026-11-03": { s: "D" },
         "2026-11-04": { s: "VAC" },
         "2026-11-05": { s: "SICK" },
         "2026-11-06": { s: "OFF" },
         "invalid": { s: "S1" },
+        "2026-02-31": { s: "S1" },
       },
     },
     { id: "worker-b", name: "Другий", days: { "2026-11-01": { s: "OFF" } } },
@@ -89,13 +90,14 @@ assert.equal(p.deductions[1].mode, "fixed");
 assert.equal(p.bonuses["2026-11"][0].value, 300);
 assert.equal(p.bonuses["2026-11"][0].period, "q");
 assert.deepEqual({ ...p.days["2026-11-02"] }, {
-  kind: "S1", hours: 11.5, overtime: 2, holidayOverride: true,
+  kind: "S1", hours: 11.5, overtime: 2, holidayOverride: true, note: "Нічна заміна",
 });
 assert.equal(p.days["2026-11-03"].kind, "S1", "legacy shift keys map back to native shift IDs");
 assert.equal(p.days["2026-11-04"].kind, "vacation");
 assert.equal(p.days["2026-11-05"].kind, "sick");
 assert.equal(p.days["2026-11-06"].kind, "off");
 assert.equal(p.days.invalid, undefined);
+assert.equal(p.days["2026-02-31"], undefined, "impossible dates are rejected during full backup import");
 assert.equal(result.profiles["worker-b"].days["2026-11-01"].kind, "off");
 
 const duplicateIds = importLegacyBackup({
