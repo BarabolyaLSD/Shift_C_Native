@@ -37,14 +37,14 @@ native.bonuses={
 };
 const days={
  "2026-10-04":{kind:"S2",hours:8},
- "2026-11-02":{kind:"S2",hours:8,overtime:3,note:"late"},
+ "2026-11-02":{kind:"S2",hours:8,overtime:3.25,note:"late"},
  "2026-11-03":{kind:"S1",hours:8},
  "2026-11-07":{kind:"S1",hours:8},
  "2026-11-08":{kind:"S2",hours:8},
  "2026-11-11":{kind:"S1",hours:8},
  "2026-11-12":{kind:"vacation",hours:8},
  "2026-11-13":{kind:"vacation",hours:8},
- "2026-11-15":{kind:"off",hours:0,overtime:2},
+ "2026-11-15":{kind:"off",hours:0,overtime:0.25},
  "2026-11-16":{kind:"sick",hours:8},
  "2026-11-17":{kind:"sick",hours:8},
  "2026-12-05":{kind:"S1",hours:8},
