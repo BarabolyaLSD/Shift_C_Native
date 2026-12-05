@@ -61,7 +61,7 @@ const setup=[
  'st.hol="01-01,01-06,05-01,05-03,08-15,11-01,11-11,12-24,12-25,12-26";',
  'st.cat={ot:{v:100,m:"pct",p:"m"},sat:{v:50,m:"pct",p:"q"},sun:{v:100,m:"pct",p:"q"},hol:{v:100,m:"pct",p:"m"},night:{v:20,m:"pct",p:"m"},vac:{v:100,m:"pct",p:"m"},sick:{v:80,m:"pct",p:"m"}};',
  'st.allow=[{n:"Прання",m:"hour",v:0.1317,p:"m",sc:"all"},{n:"Транспортний додаток",m:"day",v:5,p:"m",sc:"all"},{n:"Місячний додаток",m:"month",v:75,p:"q",sc:"all"},{n:"Вибірковий",m:"month",v:100,p:"m",sc:"sel",ov:{"2026-11":125}}];',
- 'st.bonus='+JSON.stringify(native.bonuses)+';',
+ 'st.bonus={"2026-11":[{n:"Щомісячна премія",v:500,p:"m"},{n:"Квартальна премія",v:600,p:"q"}],"2026-12":[{n:"Груднева премія",v:250,p:"m"}]};',
  'st.ded=[{n:"Податок PIT",m:"%",v:12},{n:"Внески ZUS",m:"%",v:13.71},{n:"Zdrowotna",m:"%",v:9}];',
  'st.days='+JSON.stringify(oldDays)+';'
 ].join("\n");
