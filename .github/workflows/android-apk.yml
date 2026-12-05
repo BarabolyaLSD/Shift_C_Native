@@ -46,6 +46,9 @@ jobs:
           npm ci --prefix legacy-web
           npm test --prefix legacy-web
 
+      - name: Native payroll parity tests
+        run: npm run test:native-pay
+
       - name: TypeScript check
         run: npm run typecheck
 
