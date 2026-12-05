@@ -12,7 +12,7 @@ const data={profiles:{p1:profile},activeProfileId:"p1",settings:{language:"uk",t
 assert.equal(isValidNativeBackup({schema:"shift-c-backup",version:2,data}),true);
 assert.equal(isValidNativeBackup({schema:"shift-c-backup",version:2,data:{...data,activeProfileId:"missing"}}),false);
 assert.equal(isValidNativeBackup({schema:"shift-c-backup",version:2,data:{...data,settings:{...data.settings,language:"xx"}}}),false);
-assert.equal(isValidNativeBackup({schema:"shift-c-backup",version:2,data:{...data,profiles:{p1:{...profile,days:{"2026-02-31":{kind:"S1",hours:8}}}}}}),true);
+assert.equal(isValidNativeBackup({schema:"shift-c-backup",version:2,data:{...data,profiles:{p1:{...profile,days:{"2026-02-31":{kind:"S1",hours:8}}}}}}),false);
 assert.equal(isValidNativeBackup({schema:"shift-c-backup",version:2,data:{...data,profiles:{p1:{...profile,days:{"not-a-date":{kind:"S1",hours:8}}}}}}),false);
 assert.equal(isValidNativeBackup({schema:"shift-c-backup",version:2,data:{...data,profiles:{p1:{...profile,days:{"2026-11-01":{kind:"S1",hours:"8"}}}}}}),false);
 assert.equal(isValidNativeBackup({schema:"wrong",version:2,data}),false);
