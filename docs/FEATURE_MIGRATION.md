@@ -2,7 +2,9 @@
 
 The legacy web implementation is the behavioral source of truth until a native implementation passes equivalent tests.
 
-## Shift_C — migrate and verify\n\nThe current native-vs-legacy payroll parity fixture passes in CI. Release APK build #136 also completed successfully; physical-device checks remain separate.
+## Shift_C — migrate and verify
+
+The current native-vs-legacy payroll parity fixture passes in CI. Release APK build #145 completed successfully; physical-device checks remain separate.
 
 - [x] Profile creation, editing, deletion, switching and isolated settings
 - [x] Calendar days and all shift categories (automated Monday-first grid coverage; on-device Sunday selection still needs confirmation)
