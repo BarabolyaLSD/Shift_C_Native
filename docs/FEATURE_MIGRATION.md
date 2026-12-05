@@ -12,7 +12,7 @@ The legacy web implementation is the behavioral source of truth until a native i
 - [x] Monthly bonus and allowance overrides, including explicit zero
 - [x] Quarterly payout/deferred premium logic (recurring quarter cycle; verification pending)
 - [x] Percent and fixed deductions
-- [ ] Month / quarter / year totals and per-category accounting
+- [x] Month / quarter / year totals and per-category accounting (shared period calculator and native regression fixtures added)
 - [ ] Profile overlay behavior and selected-profile precedence
 - [ ] Backup JSON export/import, preview, merge and replace (native import supports legacy Shift_C all/profile JSON; preview/merge still pending)
 - [ ] Internal backup storage
