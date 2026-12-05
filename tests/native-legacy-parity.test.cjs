@@ -96,16 +96,16 @@ for(let m=0;m<12;m++){
  near(cur.deductions,oldPayout.ded.reduce((s,x)=>s+x.a,0),"deductions month "+(m+1),0.03);
  const oldById=Object.fromEntries(oldMonth.lines.map(l=>[l.id,l]));
  const nativeToLegacy={
-  otbase:"otb",overtime:"ot",night:"night",saturday:"sat",sunday:"sun",holiday:"hol",vacation:"vac",sick:"sick",
-  "allow:laundry":"a0","allow:transport":"a1","allow:meal":"a2","allow:selected":"a3",
-  "bonus:monthly":"b:Щомісячна премія","bonus:quarterly":"b:Квартальна премія","bonus:dec":"b:Груднева премія"
- };
+  "Надгодини (основа)":"otb","Понаднормові":"ot","Нічні години":"night","Субота":"sat","Неділя":"sun",
+  "Свято":"hol","Відпустка":"vac","Лікарняне":"sick","Прання":"a0",
+  "Транспортний додаток":"a1","Місячний додаток":"a2","Вибірковий":"a3",
+  "Щомісячна премія":"b:Щомісячна премія","Квартальна премія":"b:Квартальна премія","Груднева премія":"b:Груднева премія"
+ };;
  for(const line of cur.lines){
   let legacyId;
   if(line.name==="Ранкова")legacyId="sh:S1";
   else if(line.name==="Вечірня")legacyId="sh:S2";
-  else legacyId=nativeToLegacy[line.name]||nativeToLegacy[Object.keys(nativeToLegacy).find(k=>k===line.id)];
-  if(!legacyId)legacyId=nativeToLegacy[line.id];
+  else legacyId=nativeToLegacy[line.name];
   const oldLine=oldById[legacyId];
   assert.ok(oldLine,"legacy line exists for "+line.name+" ("+line.id+" -> "+legacyId+") in month "+(m+1));
   near(line.hours,oldLine.h,"line hours "+line.name+" month "+(m+1));
