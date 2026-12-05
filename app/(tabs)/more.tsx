@@ -38,7 +38,7 @@ export default function MoreScreen(){
  const[rotationStart,setRotationStart]=useState(format(new Date(),"yyyy-MM-dd"));
  const[rotationEnd,setRotationEnd]=useState(format(addMonths(new Date(),1),"yyyy-MM-dd"));
  const[rotationPattern,setRotationPattern]=useState("S1,S2,off,off");
- const t=(key:Parameters<typeof translate>[1])=>translate(data.settings.language,key);
+
  const monthKey=format(month,"yyyy-MM");
  const calculation=useMemo(()=>calculateMonth(profile,month.getFullYear(),month.getMonth()),[profile,month]);
  const bonuses=profile.bonuses[monthKey]||[];
