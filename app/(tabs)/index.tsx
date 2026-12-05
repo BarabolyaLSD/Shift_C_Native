@@ -1,84 +1,52 @@
-import { useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { addMonths, eachDayOfInterval, endOfMonth, format, isSameMonth, startOfMonth, subMonths } from "date-fns";
-import { uk } from "date-fns/locale";
-import { useShiftData } from "../../src/hooks/ShiftDataContext";
-import { toDateKey } from "../../src/domain/calendar/dateKey";
-import { ShiftKind } from "../../src/storage/types";
+import {useMemo,useState} from "react";
+import {Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useColorScheme} from "react-native";
+import {addMonths,eachDayOfInterval,endOfMonth,format,startOfMonth,subMonths} from "date-fns";
+import {dateLocale,translate,weekdayLabels} from "../../src/i18n";
+import {useShiftData} from "../../src/hooks/ShiftDataContext";
+import {toDateKey} from "../../src/domain/calendar/dateKey";
+import {buildMondayFirstMonthGrid} from "../../src/domain/calendar/calendarGrid";
 
-const COLORS: Record<ShiftKind, string> = {
-  day: "#E5A93D", night: "#6579D8", off: "#334155", vacation: "#279B75", sick: "#B45B68"
-};
-
-export default function CalendarScreen() {
-  const [month, setMonth] = useState(new Date());
-  const { data, setDay, ready } = useShiftData();
-  const days = useMemo(() => eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) }), [month]);
-  const firstOffset = (startOfMonth(month).getDay() + 6) % 7;
-
-  const chooseShift = (date: Date) => {
-    const key = toDateKey(date);
-    const current = data.days[key]?.kind;
-    const kinds: ShiftKind[] = ["day", "night", "off", "vacation", "sick"];
-    const next = kinds[(Math.max(0, kinds.indexOf(current ?? "sick")) + 1) % kinds.length];
-    const hours = next === "day" || next === "night" ? 8 : 0;
-    setDay(key, { kind: next, hours });
-  };
-
-  return (
-    <ScrollView style={s.page} contentContainerStyle={s.content}>
-      <Text style={s.eyebrow}>SHIFT_C · КАЛЕНДАР ЗМІН</Text>
-      <View style={s.monthRow}>
-        <Pressable onPress={() => setMonth(subMonths(month, 1))} style={s.arrow}><Text style={s.arrowText}>‹</Text></Pressable>
-        <Text style={s.month}>{format(month, "LLLL yyyy", { locale: uk })}</Text>
-        <Pressable onPress={() => setMonth(addMonths(month, 1))} style={s.arrow}><Text style={s.arrowText}>›</Text></Pressable>
-      </View>
-      <Text style={s.hint}>{ready ? "Торкнися дня, щоб циклічно змінити тип зміни" : "Завантаження даних…"}</Text>
-      <View style={s.week}>
-        {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"].map((d) => <Text key={d} style={s.weekDay}>{d}</Text>)}
-      </View>
-      <View style={s.grid}>
-        {Array.from({ length: firstOffset }).map((_, i) => <View key={`blank-${i}`} style={s.cellEmpty} />)}
-        {days.map((date) => {
-          const key = toDateKey(date);
-          const shift = data.days[key];
-          return (
-            <Pressable key={key} onPress={() => chooseShift(date)} style={[s.cell, shift ? { borderColor: COLORS[shift.kind], backgroundColor: `${COLORS[shift.kind]}22` } : null]}>
-              <Text style={s.dayNumber}>{format(date, "d")}</Text>
-              {shift ? <View style={[s.dot, { backgroundColor: COLORS[shift.kind] }]} /> : null}
-              {shift ? <Text style={s.shiftLabel}>{({day:"День",night:"Ніч",off:"Вихідний",vacation:"Відпустка",sick:"Лікарняний"} as const)[shift.kind]}</Text> : null}
-            </Pressable>
-          );
-        })}
-      </View>
-      <View style={s.legend}>
-        {Object.entries(COLORS).map(([kind, color]) => <View key={kind} style={s.legendItem}><View style={[s.legendDot, { backgroundColor: color }]} /><Text style={s.legendText}>{kind}</Text></View>)}
-      </View>
-      <View style={s.notice}>
-        <Text style={s.noticeTitle}>Початкова native-версія</Text>
-        <Text style={s.noticeText}>Календар і локальне збереження вже закладені. Інші можливості Shift_C переносяться поетапно; стара повна вебверсія збережена в legacy-web/.</Text>
-      </View>
-    </ScrollView>
-  );
+const SPECIAL=[{id:"off",color:"#334155"},{id:"vacation",color:"#279B75"},{id:"sick",color:"#B45B68"}];
+const hoursFor=(start:string,end:string,breakMinutes:number)=>{const [sh,sm]=start.split(":").map(Number),[eh,em]=end.split(":").map(Number);const mins=((eh*60+em)-(sh*60+sm)+1440)%1440||1440;return Math.max(0,(mins-breakMinutes)/60);};
+export default function CalendarScreen(){
+ const[month,setMonth]=useState(new Date());
+ const[selectedKey,setSelectedKey]=useState<string|null>(null);
+ const{profile,setDay,ready,data,setProfileShown}=useShiftData();
+ const scheme=useColorScheme();const light=data.settings.theme==="light"||(data.settings.theme==="system"&&scheme==="light");const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang),specialDays=SPECIAL.map(x=>({...x,label:t(x.id as "off"|"vacation"|"sick"),symbol:t((x.id+"Symbol") as "offSymbol"|"vacationSymbol"|"sickSymbol")}));
+ const days=useMemo(()=>eachDayOfInterval({start:startOfMonth(month),end:endOfMonth(month)}),[month]);
+ const overlayProfiles=Object.values(data.profiles).filter(p=>p.id!==profile.id&&(data.shownProfileIds||[]).includes(p.id));
+ const calendarCells=buildMondayFirstMonthGrid(month.getFullYear(),month.getMonth());
+ const selected=selectedKey?profile.days[selectedKey]:undefined;
+ const choose=(date:Date)=>setSelectedKey(toDateKey(date));
+ const assign=(id:string)=>{if(!selectedKey)return;const shift=profile.shifts.find(s=>s.id===id);if(shift){setDay(selectedKey,{kind:shift.id,hours:hoursFor(shift.start,shift.end,shift.breakMinutes),overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride,note:selected?.note});}else{const special=specialDays.find(x=>x.id===id);if(special)setDay(selectedKey,{kind:id,hours:0,overtime:selected?.overtime||0,holidayOverride:selected?.holidayOverride,note:selected?.note});}setSelectedKey(null);};
+ const updateSelected=(patch:{overtime?:number;holidayOverride?:boolean;note?:string})=>{if(!selectedKey)return;setDay(selectedKey,{...(selected||{kind:"off",hours:0}),...patch});};
+ const clear=()=>{if(selectedKey)setDay(selectedKey,null);setSelectedKey(null);};
+ const labelFor=(kind:string)=>profile.shifts.find(s=>s.id===kind)?.key||specialDays.find(x=>x.id===kind)?.symbol||t("shiftAbbrev");
+ const colorFor=(kind:string)=>profile.shifts.find(s=>s.id===kind)?.color||specialDays.find(x=>x.id===kind)?.color||"#6579D8";
+ return <View style={[s.page,light&&{backgroundColor:"#F3F6FA"}]}><ScrollView contentContainerStyle={s.content}>
+  <Text style={s.eyebrow}>{t("calendarEyebrow")}</Text><Text style={[s.profile,light&&{color:"#475569"}]}>{profile.name}</Text>
+  {Object.values(data.profiles).length>1?<View style={s.profileOverlay}><Text style={s.overlayCaption}>{t("overlayProfiles")}</Text><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:7}}>{Object.values(data.profiles).filter(p=>p.id!==profile.id).map(p=>{const shown=overlayProfiles.some(x=>x.id===p.id);return <Pressable key={p.id} onPress={()=>setProfileShown(p.id,!shown)} style={[s.overlayToggle,{borderColor:p.color,backgroundColor:shown?p.color+"30":"transparent"}]}><View style={[s.overlayDot,{backgroundColor:p.color}]}/><Text style={[s.overlayText,light&&{color:"#334155"}]}>{p.name}</Text><Text style={s.overlayMark}>{shown?"✓":"＋"}</Text></Pressable>;})}</ScrollView></View>:null}
+  <View style={s.monthRow}><Pressable onPress={()=>setMonth(subMonths(month,1))} style={s.arrow}><Text style={s.arrowText}>‹</Text></Pressable><Text style={[s.month,light&&{color:"#182334"}]}>{format(month,"LLLL yyyy",{locale})}</Text><Pressable onPress={()=>setMonth(addMonths(month,1))} style={s.arrow}><Text style={s.arrowText}>›</Text></Pressable></View>
+  <Text style={s.hint}>{ready?t("tapDay"):t("loading")}</Text>
+  <View style={s.week}>{weekdayLabels(lang).map(d=><Text key={d} style={s.weekDay}>{d}</Text>)}</View>
+  <View style={s.grid}>{calendarCells.map((dayNumber,index)=>{if(dayNumber===null)return <View key={"b"+index} style={s.empty}/>;const date=days[dayNumber-1],key=toDateKey(date),day=profile.days[key],color=day?colorFor(day.kind):undefined,overlays=overlayProfiles.filter(p=>p.days[key]);return <Pressable key={key} onPress={()=>choose(date)} accessibilityRole="button" accessibilityLabel={`${format(date,"d MMMM yyyy",{locale})}${day?.note?", "+t("dayNote"):""}${overlays.length?", "+overlays.map(p=>p.name).join(", "):""}`} style={[s.cell,color?{borderColor:color,backgroundColor:color+"22"}:null]}><Text style={[s.day,light&&{color:"#182334"}]}>{format(date,"d")}</Text>{day?<Text style={s.shift}>{labelFor(day.kind)}</Text>:null}{!day&&overlays.length?overlays.slice(0,2).map(p=><Text key={p.id} numberOfLines={1} style={[s.overlayShift,{color:p.color}]}>{p.shifts.find(sh=>sh.id===p.days[key].kind)?.key||specialDays.find(x=>x.id===p.days[key].kind)?.symbol||t("shiftAbbrev")} · {p.name}</Text>):null}{day&&overlays.length?<View style={s.overlayDots}>{overlays.slice(0,4).map(p=><View key={p.id} style={[s.overlayMiniDot,{backgroundColor:p.color}]}/>)}</View>:null}{day?.overtime?<Text style={s.extra}>+{day.overtime} {t("hoursShort")}</Text>:null}{day?.holidayOverride?<Text style={s.extra}>{t("holidayShort")}</Text>:null}{day?.note?<Text style={s.extra}>✎</Text>:null}</Pressable>;})}</View>
+  <View style={s.legend}>{profile.shifts.map(sh=><View key={sh.id} style={s.legendItem}><View style={[s.dot,{backgroundColor:sh.color}]}/><Text style={s.legendText}>{sh.name}</Text></View>)}{specialDays.map(x=><View key={x.id} style={s.legendItem}><View style={[s.dot,{backgroundColor:x.color}]}/><Text style={s.legendText}>{x.label}</Text></View>)}</View>
+ </ScrollView>
+ <Modal visible={!!selectedKey} transparent animationType="slide" onRequestClose={()=>setSelectedKey(null)}>
+  <View style={s.modalBackdrop}><View style={[s.modalCard,light&&{backgroundColor:"#FFFFFF"}]}>
+   <View style={s.modalHeader}><View><Text style={[s.modalTitle,light&&{color:"#182334"}]}>{t("assign")}</Text><Text style={s.modalDate}>{selectedKey?format(new Date(selectedKey+"T12:00:00"),"d MMMM yyyy",{locale}):""}</Text></View><Pressable onPress={()=>setSelectedKey(null)} style={s.close}><Text style={s.closeText}>×</Text></Pressable></View>
+   <Text style={[s.section,light&&{color:"#334155"}]}>{t("workShifts")} · {profile.shifts.length}</Text>
+   <ScrollView style={s.options} contentContainerStyle={{gap:8}}>
+    {profile.shifts.map(sh=><Pressable key={sh.id} onPress={()=>assign(sh.id)} style={[s.option,{borderColor:sh.color}]}><View style={[s.optionDot,{backgroundColor:sh.color}]}/><View style={{flex:1}}><Text style={[s.optionTitle,light&&{color:"#182334"}]}>{sh.name}</Text><Text style={s.optionMeta}>{sh.start}–{sh.end} · {t("breakLabel")} {sh.breakMinutes} {t("minutesShort")} · {hoursFor(sh.start,sh.end,sh.breakMinutes)} {t("hoursShort")}</Text></View><Text style={s.optionArrow}>›</Text></Pressable>)}
+    <Text style={s.section}>{t("otherDays")}</Text>
+    {specialDays.map(x=><Pressable key={x.id} onPress={()=>assign(x.id)} style={[s.option,{borderColor:x.color}]}><View style={[s.optionDot,{backgroundColor:x.color}]}/><Text style={[s.optionTitle,{flex:1}]}>{x.label}</Text><Text style={s.optionArrow}>›</Text></Pressable>)}
+    <Text style={s.section}>{t("extras")}</Text>
+    <View style={[s.settingRow,light&&{backgroundColor:"#EDF2F8"}]}><View style={{flex:1}}><Text style={s.optionTitle}>{t("overtime")}</Text><Text style={s.optionMeta}>{t("overtimeHint")}</Text></View><View style={s.stepper}><Pressable onPress={()=>updateSelected({overtime:Math.max(0,(selected?.overtime||0)-2)})} style={s.step}><Text style={s.stepText}>−</Text></Pressable><Text style={s.stepValue}>{selected?.overtime||0}</Text><Pressable onPress={()=>updateSelected({overtime:Math.min(24,(selected?.overtime||0)+2)})} style={s.step}><Text style={s.stepText}>＋</Text></Pressable></View></View>
+    <View style={s.settingRow}><View style={{flex:1}}><Text style={s.optionTitle}>{t("dayNote")}</Text><TextInput value={selected?.note||""} onChangeText={note=>updateSelected({note})} placeholder={t("dayNote")} placeholderTextColor="#91A0B5" multiline style={{color:light?"#182334":"#F1F5FB",minHeight:42,paddingTop:8}}/></View></View>
+    <Pressable onPress={()=>updateSelected({holidayOverride:!selected?.holidayOverride})} style={s.settingRow}><View style={{flex:1}}><Text style={s.optionTitle}>{t("holiday")}</Text><Text style={s.optionMeta}>{t("holidayHint")}</Text></View><View style={[s.toggle,selected?.holidayOverride&&s.toggleOn]}><View style={[s.toggleKnob,selected?.holidayOverride&&s.toggleKnobOn]}/></View></Pressable>
+   </ScrollView>
+   <View style={s.footer}><Pressable onPress={clear} style={s.clear}><Text style={s.clearText}>{t("clear")}</Text></Pressable><Pressable onPress={()=>setSelectedKey(null)} style={s.done}><Text style={s.doneText}>{t("done")}</Text></Pressable></View>
+  </View></View>
+ </Modal></View>;
 }
-
-const s = StyleSheet.create({
-  page:{flex:1,backgroundColor:"#101827"},content:{padding:18,paddingTop:24,paddingBottom:36},
-  eyebrow:{color:"#8FA6C4",fontSize:11,fontWeight:"800",letterSpacing:1.5},
-  monthRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:18,marginBottom:8},
-  month:{color:"#F3F6FB",fontSize:22,fontWeight:"800",textTransform:"capitalize"},
-  arrow:{width:42,height:42,borderRadius:14,backgroundColor:"#1C2A3E",alignItems:"center",justifyContent:"center"},
-  arrowText:{color:"#FFF",fontSize:28,marginTop:-4},
-  hint:{color:"#91A0B5",fontSize:12,marginBottom:18},
-  week:{flexDirection:"row",marginBottom:8},weekDay:{width:"14.2857%",textAlign:"center",color:"#8293AA",fontWeight:"700"},
-  grid:{flexDirection:"row",flexWrap:"wrap",gap:5},
-  cell:{width:"13.4%",minHeight:70,borderRadius:12,borderWidth:1,borderColor:"#26364B",backgroundColor:"#172337",padding:6,alignItems:"center"},
-  cellEmpty:{width:"13.4%",minHeight:70},
-  dayNumber:{color:"#F2F5FA",fontWeight:"700"},
-  dot:{width:7,height:7,borderRadius:4,marginTop:5},
-  shiftLabel:{fontSize:9,color:"#DCE5F2",marginTop:4},
-  legend:{flexDirection:"row",flexWrap:"wrap",gap:12,marginTop:20},
-  legendItem:{flexDirection:"row",alignItems:"center",gap:5},legendDot:{width:8,height:8,borderRadius:5},legendText:{color:"#A7B4C7",fontSize:11},
-  notice:{backgroundColor:"#172337",borderRadius:16,padding:15,marginTop:24,borderWidth:1,borderColor:"#293B54"},
-  noticeTitle:{color:"#EAF1FA",fontWeight:"800",marginBottom:6},noticeText:{color:"#AAB8CB",lineHeight:19,fontSize:12}
-});
+const s=StyleSheet.create({page:{flex:1,backgroundColor:"#101827"},content:{padding:18,paddingTop:24,paddingBottom:36},eyebrow:{color:"#8FA6C4",fontSize:11,fontWeight:"800",letterSpacing:1.5},profile:{color:"#AAB8CB",marginTop:8},profileOverlay:{marginTop:10,marginBottom:4,gap:7},overlayCaption:{fontSize:10,color:"#91A0B5",fontWeight:"800",textTransform:"uppercase"},overlayToggle:{flexDirection:"row",alignItems:"center",gap:6,paddingHorizontal:9,paddingVertical:6,borderRadius:10,borderWidth:1},overlayDot:{width:8,height:8,borderRadius:4},overlayText:{fontSize:11,color:"#DCE5F2",fontWeight:"700"},overlayMark:{fontSize:12,color:"#8FA6C4",fontWeight:"900"},overlayShift:{fontSize:8,marginTop:3,textAlign:"center",fontWeight:"700"},overlayDots:{flexDirection:"row",gap:3,marginTop:4},overlayMiniDot:{width:6,height:6,borderRadius:3},monthRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:14,marginBottom:8},month:{color:"#F3F6FB",fontSize:22,fontWeight:"800",textTransform:"capitalize"},arrow:{width:42,height:42,borderRadius:14,backgroundColor:"#1C2A3E",alignItems:"center",justifyContent:"center"},arrowText:{color:"#FFF",fontSize:28,marginTop:-4},hint:{color:"#91A0B5",fontSize:12,marginBottom:18},week:{flexDirection:"row",marginBottom:8},weekDay:{width:"14.28%",flexShrink:0,textAlign:"center",color:"#8293AA",fontWeight:"700"},grid:{flexDirection:"row",flexWrap:"wrap",justifyContent:"flex-start"},cell:{width:"14.28%",flexShrink:0,minHeight:70,borderRadius:12,borderWidth:1,borderColor:"#26364B",backgroundColor:"#172337",padding:6,alignItems:"center"},empty:{width:"14.28%",flexShrink:0,minHeight:70},day:{color:"#F2F5FA",fontWeight:"700"},shift:{fontSize:9,color:"#DCE5F2",marginTop:6,textAlign:"center"},extra:{fontSize:9,color:"#F4C56A"},legend:{flexDirection:"row",flexWrap:"wrap",gap:12,marginTop:20},legendItem:{flexDirection:"row",alignItems:"center",gap:5},dot:{width:8,height:8,borderRadius:5},legendText:{color:"#A7B4C7",fontSize:11},modalBackdrop:{flex:1,backgroundColor:"#0009",justifyContent:"flex-end"},modalCard:{maxHeight:"90%",backgroundColor:"#142137",borderTopLeftRadius:24,borderTopRightRadius:24,padding:18,paddingBottom:28},modalHeader:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:16},modalTitle:{fontSize:21,fontWeight:"900",color:"#F3F6FB"},modalDate:{color:"#91A0B5",marginTop:3,textTransform:"capitalize"},close:{width:36,height:36,borderRadius:18,backgroundColor:"#26364B",alignItems:"center",justifyContent:"center"},closeText:{color:"#FFF",fontSize:25,marginTop:-3},section:{color:"#B7C7DC",fontSize:12,fontWeight:"800",letterSpacing:.5,marginTop:10,marginBottom:8,textTransform:"uppercase"},options:{maxHeight:480},option:{flexDirection:"row",alignItems:"center",gap:12,padding:13,borderRadius:13,borderWidth:1,backgroundColor:"#1A2940"},optionDot:{width:12,height:12,borderRadius:6},optionTitle:{color:"#F1F5FB",fontSize:14,fontWeight:"800"},optionMeta:{color:"#91A0B5",fontSize:11,marginTop:3},optionArrow:{color:"#A8B9D0",fontSize:24},settingRow:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",padding:13,backgroundColor:"#1A2940",borderRadius:13,marginBottom:8},stepper:{flexDirection:"row",alignItems:"center",gap:12},step:{width:32,height:32,borderRadius:9,backgroundColor:"#304765",alignItems:"center",justifyContent:"center"},stepText:{color:"#FFF",fontSize:19,fontWeight:"800"},stepValue:{color:"#FFF",fontWeight:"800",minWidth:18,textAlign:"center"},toggle:{width:42,height:24,borderRadius:12,backgroundColor:"#43516A",padding:3,justifyContent:"center"},toggleOn:{backgroundColor:"#2D79D5"},toggleKnob:{width:18,height:18,borderRadius:9,backgroundColor:"#FFF"},toggleKnobOn:{alignSelf:"flex-end"},footer:{flexDirection:"row",gap:10,marginTop:14},clear:{flex:1,padding:14,borderRadius:11,backgroundColor:"#2B3A50",alignItems:"center"},clearText:{color:"#F2C2C2",fontWeight:"800"},done:{flex:1,padding:14,borderRadius:11,backgroundColor:"#326BC0",alignItems:"center"},doneText:{color:"#FFF",fontWeight:"800"}});

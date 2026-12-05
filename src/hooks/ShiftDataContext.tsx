@@ -1,49 +1,9 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React,{createContext,useContext,useEffect,useMemo,useState} from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ShiftCalendarData, ShiftDay, EMPTY_DATA } from "../storage/types";
-
-const STORAGE_KEY = "shift-c:native:v1";
-type ShiftContextValue = {
-  data: ShiftCalendarData;
-  ready: boolean;
-  setDay: (dateKey: string, value: ShiftDay | null) => void;
-};
-
-const ShiftContext = createContext<ShiftContextValue | null>(null);
-
-export function ShiftDataProvider({ children }: React.PropsWithChildren) {
-  const [data, setData] = useState<ShiftCalendarData>(EMPTY_DATA);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (raw) setData(JSON.parse(raw) as ShiftCalendarData);
-      })
-      .catch(() => undefined)
-      .finally(() => setReady(true));
-  }, []);
-
-  useEffect(() => {
-    if (ready) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch(() => undefined);
-  }, [data, ready]);
-
-  const value = useMemo<ShiftContextValue>(() => ({
-    data,
-    ready,
-    setDay: (dateKey, value) => setData((current) => {
-      const days = { ...current.days };
-      if (value) days[dateKey] = value;
-      else delete days[dateKey];
-      return { days, updatedAt: new Date().toISOString() };
-    })
-  }), [data, ready]);
-
-  return <ShiftContext.Provider value={value}>{children}</ShiftContext.Provider>;
-}
-
-export function useShiftData() {
-  const value = useContext(ShiftContext);
-  if (!value) throw new Error("useShiftData must be used inside ShiftDataProvider");
-  return value;
-}
+import {AppSettings,DEFAULT_PROFILE,EMPTY_DATA,Profile,ShiftCalendarData,ShiftDay} from "../storage/types";
+const KEY="shift-c:native:v2";
+type Value={data:ShiftCalendarData;profile:Profile;ready:boolean;setDay:(k:string,v:ShiftDay|null)=>void;updateProfile:(p:Partial<Profile>)=>void;addProfile:()=>void;switchProfile:(id:string)=>void;deleteProfile:(id:string)=>void;setProfileShown:(id:string,shown:boolean)=>void;updateSettings:(p:Partial<AppSettings>)=>void;replaceData:(d:ShiftCalendarData)=>void};
+const C=createContext<Value|null>(null);
+function normalize(raw:any):ShiftCalendarData{if(raw?.profiles&&raw?.activeProfileId)return{...EMPTY_DATA,...raw,settings:{...EMPTY_DATA.settings,...raw.settings}};const old=raw?.days||{},p={...DEFAULT_PROFILE,days:Object.fromEntries(Object.entries(old).map(([k,v]:[string,any])=>[k,{kind:v.kind==="day"?"S1":v.kind==="night"?"S2":v.kind==="vacation"?"vacation":v.kind==="sick"?"sick":"off",hours:v.hours||0}]))};return{...EMPTY_DATA,profiles:{[p.id]:p},activeProfileId:p.id};}
+export function ShiftDataProvider({children}:React.PropsWithChildren){const[data,setData]=useState(EMPTY_DATA),[ready,setReady]=useState(false);useEffect(()=>{(async()=>{try{const raw=await AsyncStorage.getItem(KEY);if(raw){setData(normalize(JSON.parse(raw)));return;}const v1=await AsyncStorage.getItem("shift-c:native:v1");if(v1)setData(normalize(JSON.parse(v1)));}catch{}finally{setReady(true);}})();},[]);useEffect(()=>{if(ready)AsyncStorage.setItem(KEY,JSON.stringify(data)).catch(()=>{});},[data,ready]);const profile=data.profiles[data.activeProfileId]||Object.values(data.profiles)[0]||DEFAULT_PROFILE;const value=useMemo<Value>(()=>({data,profile,ready,setDay:(k,v)=>setData(c=>{const p=c.profiles[c.activeProfileId],days={...p.days};if(v)days[k]=v;else delete days[k];return{...c,profiles:{...c.profiles,[p.id]:{...p,days}},updatedAt:new Date().toISOString()};}),updateProfile:patch=>setData(c=>{const p=c.profiles[c.activeProfileId];return{...c,profiles:{...c.profiles,[p.id]:{...p,...patch}},updatedAt:new Date().toISOString()};}),addProfile:()=>setData(c=>{const id="profile-"+Date.now(),p={...DEFAULT_PROFILE,id,name:"Профіль "+(Object.keys(c.profiles).length+1),days:{}};return{...c,profiles:{...c.profiles,[id]:p},activeProfileId:id,updatedAt:new Date().toISOString()};}),switchProfile:id=>setData(c=>c.profiles[id]?{...c,activeProfileId:id}:c),deleteProfile:id=>setData(c=>{if(Object.keys(c.profiles).length<2)return c;const profiles={...c.profiles};delete profiles[id];return{...c,profiles,shownProfileIds:(c.shownProfileIds||[]).filter(x=>x!==id),activeProfileId:c.activeProfileId===id?Object.keys(profiles)[0]:c.activeProfileId};}),setProfileShown:(id,shown)=>setData(c=>({ ...c,shownProfileIds:shown?Array.from(new Set([...(c.shownProfileIds||[]),id])):(c.shownProfileIds||[]).filter(x=>x!==id),updatedAt:new Date().toISOString()})),updateSettings:patch=>setData(c=>({...c,settings:{...c.settings,...patch}})),replaceData:d=>setData({...normalize(d),updatedAt:new Date().toISOString()})}),[data,profile,ready]);return <C.Provider value={value}>{children}</C.Provider>;}
+export function useShiftData(){const v=useContext(C);if(!v)throw new Error("useShiftData must be used inside ShiftDataProvider");return v;}

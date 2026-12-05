@@ -1,8 +1,24 @@
 
 name: Android APK
 
+# Keep only the newest build for each branch or pull request.
+concurrency:
+  group: android-apk-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "src/**"
+      - "tests/**"
+      - "assets/**"
+      - "app.json"
+      - "package.json"
+      - "tsconfig.json"
+      - ".github/workflows/android-apk.yml"
   push:
     branches: [main]
     paths:
@@ -35,6 +51,24 @@ jobs:
         run: |
           npm ci --prefix legacy-web
           npm test --prefix legacy-web
+
+      - name: Native payroll parity tests
+        run: npm run test:native-pay
+
+      - name: Native calendar grid tests
+        run: npm run test:native-calendar
+
+      - name: Native legacy backup import tests
+        run: npm run test:native-import
+
+      - name: Native partial backup import tests
+        run: npm run test:native-partial-import
+
+      - name: Localization dictionary tests
+        run: npm run test:native-i18n
+
+      - name: Native backup validation tests
+        run: npm run test:native-backup-validation
 
       - name: TypeScript check
         run: npm run typecheck
