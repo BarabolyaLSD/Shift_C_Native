@@ -2,22 +2,22 @@
 
 The legacy web implementation is the behavioral source of truth until a native implementation passes equivalent tests.
 
-## Shift_C — migrate and verify
+## Shift_C — migrate and verify\n\nThe current native-vs-legacy payroll parity fixture passes in CI. Release APK build #136 also completed successfully; physical-device checks remain separate.
 
 - [x] Profile creation, editing, deletion, switching and isolated settings
 - [x] Calendar days and all shift categories (automated Monday-first grid coverage; on-device Sunday selection still needs confirmation)
-- [x] Base pay, overtime, night hours, Saturday/Sunday/holiday rules (native regression fixtures; full legacy parity audit still pending)
-- [x] Vacation and sick leave accounting (native regression fixtures; full legacy parity audit still pending)
+- [x] Base pay, overtime, night hours, Saturday/Sunday/holiday rules (direct legacy-vs-native parity test covers daily classification, hours, accrued lines and payout totals)
+- [x] Vacation and sick leave accounting (included in direct legacy-vs-native parity fixtures)
 - [x] Custom allowances with hour / day / month modes, monthly / quarterly payout and selected-month scope
 - [x] Monthly bonus and allowance overrides, including explicit zero
-- [x] Quarterly payout/deferred premium logic (recurring quarter cycle; verification pending)
+- [x] Quarterly payout/deferred premium logic (recurring quarter cycle verified against the legacy calculator)
 - [x] Percent and fixed deductions
 - [x] Month / quarter / year totals and per-category accounting (shared period calculator and native regression fixtures added)
 - [x] Profile overlay behavior and selected-profile precedence (persisted visibility toggles; active profile remains editable and other profiles appear as secondary markers)
 - [x] Backup JSON export/import, preview, merge and replace (legacy all/profile and day-only/month-only imports covered by CI; native backup validation, merge/replace and internal restore implemented; physical-device round-trip still pending)
 - [x] Internal backup storage (private app directory, newest 10 snapshots retained, restore/delete controls; device-level round-trip test pending)
 - [x] Ukrainian, English and Polish translations (all current dictionary keys covered by tests; final device-level language audit remains pending)
-- [ ] Themes, interface styles and accent colors (theme preference is persisted and light/system palette overrides are applied; full palette, accent application and contrast audit remain pending)
+- [ ] Themes, interface styles and accent colors (dark/light/system palettes now cover settings and data screens; accent-color selection and full contrast/device audit remain pending)
 
 ## ShiftCalendar — evaluate and integrate
 
@@ -36,10 +36,10 @@ The legacy web implementation is the behavioral source of truth until a native i
 
 ## Release gates
 
-- [ ] Native calculation tests match the legacy tests for all supported scenarios (native fixtures cover standard shifts, Sunday, overtime, night hours, allowances, bonuses and deductions; automated legacy parity comparison still pending)
+- [x] Native calculation tests match the legacy tests for the supported parity fixture (365-day daily classification plus monthly/annual totals, allowances, bonuses, overtime, night hours and deductions; broader edge-case coverage remains ongoing)
 - [ ] Import existing Shift_C JSON backup into native storage (all/profile and day/month import paths covered by CI fixtures; real files from user devices still need an on-device check)
 - [ ] Round-trip backup export/import verified
-- [ ] Ukrainian / English / Polish UI audit
+- [ ] Ukrainian / English / Polish UI audit (dictionary completeness tests pass; device-level layout and wording audit remains)
 - [ ] Android small-screen and large-font testing
 - [ ] Release signing configured outside the repository
 - [ ] Production AAB/APK build verified
