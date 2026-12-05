@@ -24,7 +24,7 @@ The current native-vs-legacy payroll parity fixture passes in CI. Release APK bu
 ## ShiftCalendar — evaluate and integrate
 
 - [ ] Built-in rotation templates
-- [x] Repeat arbitrary shift patterns over date ranges (up to 366 days per operation)
+- [x] Repeat arbitrary shift patterns over date ranges (up to 366 days per operation; existing overtime, holiday overrides and notes are preserved, with overnight shifts tested)
 - [x] Custom shift definitions (name, color, times; icon selection still pending)
 - [ ] Annual / sick / emergency / unpaid leave balances
 - [ ] Shift swap sharing
