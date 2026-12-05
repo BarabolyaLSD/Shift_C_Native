@@ -75,6 +75,9 @@ jobs:
       - name: Native backup validation tests
         run: npm run test:native-backup-validation
 
+      - name: Native settings validation tests
+        run: npm run test:native-settings-validation
+
       - name: TypeScript check
         run: npm run typecheck
 
