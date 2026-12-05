@@ -9,7 +9,7 @@ const compiled = ts.transpileModule(source, {
 }).outputText;
 const moduleRef = { exports: {} };
 vm.runInNewContext(compiled, { module: moduleRef, exports: moduleRef.exports });
-const { calculateDay, calculateMonth } = moduleRef.exports;
+const { calculateDay, calculateMonth, calculatePeriod } = moduleRef.exports;
 
 const profile = () => ({
   id: "test", name: "Test", color: "#000000", hourlyRate: 41,
@@ -107,4 +107,20 @@ near(line(dec, "Субота").amount, 164, "December Saturday premium");
 near(line(calculateMonth(p, 2026, 10), "Monthly bonus").amount, 500, "monthly bonus is paid in its month");
 near(dec.quarterlyPay, 328 + 656 + 600, "quarterly payout includes three months and quarterly bonus");
 near(dec.monthlyPay, dec.lines.filter(x => x.period === "m").reduce((sum, x) => sum + x.amount, 0), "monthly payout breakdown");
+
+const oct = calculateMonth(p, 2026, 9);
+const novAgain = calculateMonth(p, 2026, 10);
+const quarter = calculatePeriod(p, 2026, 9, 3);
+near(quarter.gross, oct.gross + novAgain.gross + dec.gross, "quarter gross equals its three monthly payouts");
+near(quarter.net, oct.net + novAgain.net + dec.net, "quarter net equals its three monthly net payouts");
+near(quarter.quarterlyPay, dec.quarterlyPay, "quarterly payout is counted once in quarter totals");
+assert.equal(quarter.daysWorked, 7, "quarter workday total");
+near(line(quarter, "Субота").amount, 328, "quarter Saturday premiums aggregate across all three months");
+near(line(quarter, "Неділя").amount, 656, "quarter Sunday premiums aggregate across all three months");
+
+const year = calculatePeriod(p, 2026, 0, 12);
+const monthlyResults = Array.from({length:12}, (_,m) => calculateMonth(p, 2026, m));
+near(year.gross, monthlyResults.reduce((sum,x)=>sum+x.gross,0), "year gross equals all monthly payouts");
+near(year.net, monthlyResults.reduce((sum,x)=>sum+x.net,0), "year net equals all monthly net payouts");
+near(year.quarterlyPay, monthlyResults.reduce((sum,x)=>sum+x.quarterlyPay,0), "yearly quarterly payouts are counted once");
 console.log("Native payroll parity fixtures passed.");
