@@ -17,7 +17,8 @@
     "test:native-backup-validation": "node tests/native-backup-validation.test.cjs",
     "test:native-legacy-parity": "node tests/native-legacy-parity.test.cjs",
     "test:native-settings-validation": "node tests/native-settings-validation.test.cjs",
-    "test:native-note-search": "node tests/native-note-search.test.cjs"
+    "test:native-note-search": "node tests/native-note-search.test.cjs",
+    "test:native-rotation": "node tests/native-rotation.test.cjs"
   },
   "dependencies": {
     "expo": "~55.0.11",
