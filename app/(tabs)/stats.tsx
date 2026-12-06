@@ -1,4 +1,4 @@
-import {useMemo,useState} from "react";
+import {useMemo,useRef,useState} from "react";
 import {ScrollView,StyleSheet,Text,View,Pressable,useColorScheme} from "react-native";
 import {addMonths,format,subMonths} from "date-fns";
 import {dateLocale,translate} from "../../src/i18n";
@@ -7,12 +7,11 @@ import {calculatePeriod} from "../../src/domain/pay/legacyCalculator";
 
 type Period="month"|"quarter"|"year";
 export default function StatsScreen(){
- const{profile,data}=useShiftData();
+ const{profile,data,viewMonth:month,setViewMonth:setMonth}=useShiftData();
  const scheme=useColorScheme();
  const light=data.settings.theme==="light"||(data.settings.theme==="system"&&scheme==="light");
  const t=(key:Parameters<typeof translate>[1])=>translate(data.settings.language,key);
  const locale=dateLocale(data.settings.language);
- const[month,setMonth]=useState(new Date());
  const[period,setPeriod]=useState<Period>("month");
  const year=month.getFullYear();
  const firstMonth=period==="year"?0:period==="quarter"?Math.floor(month.getMonth()/3)*3:month.getMonth();
@@ -21,7 +20,10 @@ export default function StatsScreen(){
  const money=(n:number,language:"uk"|"en"|"pl")=>n.toLocaleString(language==="en"?"en-GB":language==="pl"?"pl-PL":"uk-UA",{style:"currency",currency:"PLN"});
  const rangeLabel=period==="month"?format(month,"LLLL yyyy",{locale}):period==="quarter"?`Q${Math.floor(month.getMonth()/3)+1} · ${year}`:String(year);
  const move=(direction:number)=>setMonth(current=>period==="year"?new Date(current.getFullYear()+direction,current.getMonth(),1):addMonths(current,direction*(period==="quarter"?3:1)));
- return <ScrollView style={[s.page,light&&{backgroundColor:"#F3F6FA"}]} contentContainerStyle={s.content}>
+ const swipeStart=useRef<{x:number;y:number}|null>(null);
+ const handleTouchStart=(event:any)=>{swipeStart.current={x:event.nativeEvent.pageX,y:event.nativeEvent.pageY};};
+ const handleTouchEnd=(event:any)=>{const start=swipeStart.current;swipeStart.current=null;if(!start)return;const dx=event.nativeEvent.pageX-start.x,dy=event.nativeEvent.pageY-start.y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25)move(dx<0?1:-1);};
+ return <ScrollView style={[s.page,light&&{backgroundColor:"#F3F6FA"}]} contentContainerStyle={s.content} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
   <Text style={s.eyebrow}>{t("payrollEyebrow")}</Text>
   <Text style={[s.title,light&&{color:"#182334"}]}>{t("payrollTitle")}</Text>
   <View style={[s.periodSwitch,light&&{backgroundColor:"#E5EBF3"}]}>
