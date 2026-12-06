@@ -1,0 +1,16 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const ts=require("typescript");
+const source=fs.readFileSync("src/domain/calendar/rotation.ts","utf8");
+const js=ts.transpile(source,{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020});
+const sandboxModule={exports:{}};vm.runInNewContext(js,{module:sandboxModule,exports:sandboxModule.exports});
+const create=sandboxModule.exports.createRotationDay;
+const shifts=[{id:"S1",key:"D",name:"Day",color:"#123456",start:"06:00",end:"14:00",breakMinutes:30},{id:"S2",key:"N",name:"Night",color:"#654321",start:"22:00",end:"06:00",breakMinutes:60}];
+assert.deepEqual(JSON.parse(JSON.stringify(create("S1",shifts))),{kind:"S1",hours:7.5});
+assert.deepEqual(JSON.parse(JSON.stringify(create("S2",shifts))),{kind:"S2",hours:7});
+assert.deepEqual(JSON.parse(JSON.stringify(create("off",shifts))),{kind:"off",hours:0});
+const previous={kind:"off",hours:0,overtime:4,holidayOverride:true,note:"Keep this note"};
+assert.deepEqual(JSON.parse(JSON.stringify(create("S1",shifts,previous))),{kind:"S1",hours:7.5,overtime:4,holidayOverride:true,note:"Keep this note"});
+assert.equal(create("unknown",shifts),null);
+console.log("Native rotation metadata tests passed.");
