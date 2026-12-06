@@ -1,4 +1,4 @@
-import {useMemo,useState} from "react";
+import {useMemo,useRef,useState} from "react";
 import * as Haptics from "expo-haptics";
 import {Modal,Pressable,ScrollView,StyleSheet,Text,TextInput,View,useColorScheme} from "react-native";
 import {addMonths,eachDayOfInterval,endOfMonth,format,startOfMonth,subMonths} from "date-fns";
@@ -12,10 +12,10 @@ import {useSafeAreaInsets} from "react-native-safe-area-context";
 const SPECIAL=[{id:"off",color:"#334155"},{id:"vacation",color:"#279B75"},{id:"sick",color:"#B45B68"}];
 const hoursFor=(start:string,end:string,breakMinutes:number)=>{const [sh,sm]=start.split(":").map(Number),[eh,em]=end.split(":").map(Number);const mins=((eh*60+em)-(sh*60+sm)+1440)%1440||1440;return Math.max(0,(mins-breakMinutes)/60);};
 export default function CalendarScreen(){
- const[month,setMonth]=useState(new Date());
  const[selectedKey,setSelectedKey]=useState<string|null>(null);
+ const swipeStart=useRef<{x:number;y:number}|null>(null);
  const[noteQuery,setNoteQuery]=useState("");
- const{profile,setDay,ready,data,setProfileShown}=useShiftData();
+ const{profile,setDay,ready,data,setProfileShown,viewMonth:month,setViewMonth:setMonth}=useShiftData();
  const scheme=useColorScheme();const insets=useSafeAreaInsets();const light=data.settings.theme==="light"||(data.settings.theme==="system"&&scheme==="light");const lang=data.settings.language,t=(key:Parameters<typeof translate>[1])=>translate(lang,key),locale=dateLocale(lang),specialDays=SPECIAL.map(x=>({...x,label:t(x.id as "off"|"vacation"|"sick"),symbol:t((x.id+"Symbol") as "offSymbol"|"vacationSymbol"|"sickSymbol")}));
  const days=useMemo(()=>eachDayOfInterval({start:startOfMonth(month),end:endOfMonth(month)}),[month]);
  const overlayProfiles=Object.values(data.profiles).filter(p=>p.id!==profile.id&&(data.shownProfileIds||[]).includes(p.id));
@@ -30,7 +30,9 @@ export default function CalendarScreen(){
  const clear=()=>{if(selectedKey)setDay(selectedKey,null);setSelectedKey(null);};
  const labelFor=(kind:string)=>profile.shifts.find(s=>s.id===kind)?.key||specialDays.find(x=>x.id===kind)?.symbol||t("shiftAbbrev");
  const colorFor=(kind:string)=>profile.shifts.find(s=>s.id===kind)?.color||specialDays.find(x=>x.id===kind)?.color||"#6579D8";
- return <View style={[s.page,light&&{backgroundColor:"#F3F6FA"}]}><ScrollView contentContainerStyle={s.content}>
+ const handleTouchStart=(event:any)=>{swipeStart.current={x:event.nativeEvent.pageX,y:event.nativeEvent.pageY};};
+ const handleTouchEnd=(event:any)=>{const start=swipeStart.current;swipeStart.current=null;if(!start)return;const dx=event.nativeEvent.pageX-start.x,dy=event.nativeEvent.pageY-start.y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25)setMonth(current=>addMonths(current,dx<0?1:-1));};
+ return <View style={[s.page,light&&{backgroundColor:"#F3F6FA"}]}><ScrollView contentContainerStyle={s.content} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
   <Text style={s.eyebrow}>{t("calendarEyebrow")}</Text><Text style={[s.profile,light&&{color:"#475569"}]}>{profile.name}</Text>
   <TextInput value={noteQuery} onChangeText={setNoteQuery} placeholder={t("searchNotesPlaceholder")} placeholderTextColor={light?"#8191A7":"#91A0B5"} returnKeyType="search" style={[s.searchInput,light&&{backgroundColor:"#FFFFFF",color:"#182334",borderColor:"#D8DEE8"}]}/>
   {noteQuery.trim()?<View style={s.searchResults}>{noteResults.length?noteResults.map(item=><Pressable key={item.date} onPress={()=>openNoteResult(item.date)} style={[s.searchResult,light&&{backgroundColor:"#FFFFFF",borderColor:"#D8DEE8"}]}><Text style={[s.searchDate,light&&{color:"#334155"}]}>{format(new Date(item.date+"T12:00:00"),"d MMM yyyy",{locale})}</Text><Text numberOfLines={2} style={[s.searchNote,light&&{color:"#475569"}]}>{item.note}</Text></Pressable>):<Text style={s.hint}>{t("noNoteResults")}</Text>}</View>:null}
