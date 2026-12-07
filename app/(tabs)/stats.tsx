@@ -6,6 +6,7 @@ import {useShiftData} from "../../src/hooks/ShiftDataContext";
 import {calculatePeriod} from "../../src/domain/pay/legacyCalculator";
 
 type Period="month"|"quarter"|"year";
+function translateLineName(name:string,t:(key:Parameters<typeof translate>[1])=>string){const labels:Record<string,string>={"Надгодини (основа)":"payOvertimeBase","Overtime (base)":"payOvertimeBase","Понаднормові":"payOvertime","Overtime":"payOvertime","Субота":"paySaturday","Saturday":"paySaturday","Неділя":"paySunday","Sunday":"paySunday","Свято":"payHoliday","Public holiday":"payHoliday","Нічні години":"payNight","Night hours":"payNight","Відпустка":"payVacation","Vacation":"payVacation","Лікарняне":"paySick","Sick leave":"paySick"};const key=labels[name];return key?t(key):name;}
 export default function StatsScreen(){
  const{profile,data,viewMonth:month,setViewMonth:setMonth}=useShiftData();
  const scheme=useColorScheme();
@@ -54,7 +55,7 @@ export default function StatsScreen(){
   </View>
   <Text style={[s.section,light&&{color:"#182334"}]}>{t("components")}</Text>
   {result.lines.map((line,i)=><View key={i} style={[s.line,light&&{borderColor:"#D8DEE8"}]}>
-   <View style={{flex:1}}><Text style={[s.lineName,light&&{color:"#334155"}]}>{line.name}</Text><Text style={s.lineMeta}>{line.hours} {t("hours").toLowerCase()} · {line.days} {t("workdays").toLowerCase()} · {line.period==="q"?t("quarterly"):t("monthly")}</Text></View>
+   <View style={{flex:1}}><Text style={[s.lineName,light&&{color:"#334155"}]}>{translateLineName(line.name,t)}</Text><Text style={s.lineMeta}>{line.hours} {t("hours").toLowerCase()} · {line.days} {t("workdays").toLowerCase()} · {line.period==="q"?t("quarterly"):t("monthly")}</Text></View>
    <Text style={[s.amount,light&&{color:"#182334"}]}>{money(line.amount,data.settings.language)}</Text>
   </View>)}
   <View style={[s.note,light&&{backgroundColor:"#FFFFFF"}]}><Text style={s.noteText}>{t("calcNote")}</Text></View>
