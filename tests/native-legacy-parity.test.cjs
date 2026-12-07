@@ -15,6 +15,7 @@ const legacy=open();
 assert.equal(legacy.errs.length,0,"legacy app loads without errors");
 const ev=legacy.ev;
 const native=JSON.parse(JSON.stringify(DEFAULT_PROFILE));
+native.shifts=[{id:"S1",key:"Р",name:"Ранкова",color:"#3b82f6",start:"06:00",end:"14:00",breakMinutes:0},{id:"S2",key:"В",name:"Вечірня",color:"#8b5cf6",start:"14:00",end:"22:00",breakMinutes:0}];
 native.hourlyRate=41;native.nightStart="22:00";native.nightEnd="06:00";
 native.vacationHours=8;native.quarterPayMonth=2;native.easterHolidays=false;
 native.allowances=[
@@ -57,6 +58,7 @@ for(const [date,d] of Object.entries(days)){
  if(d.holidayOverride!==undefined)oldDays[date].h=d.holidayOverride;
 }
 const setup=[
+ 'st.shifts=[{id:"S1",k:"Р",n:"Ранкова",c:"#3b82f6",s:"06:00",e:"14:00",b:0},{id:"S2",k:"В",n:"Вечірня",c:"#8b5cf6",s:"14:00",e:"22:00",b:0}];',
  'st.rate=41;st.nS="22:00";st.nE="06:00";st.vh=8;st.qo=2;st.easter=0;',
  'st.hol="01-01,01-06,05-01,05-03,08-15,11-01,11-11,12-24,12-25,12-26";',
  'st.cat={ot:{v:100,m:"pct",p:"m"},sat:{v:50,m:"pct",p:"q"},sun:{v:100,m:"pct",p:"q"},hol:{v:100,m:"pct",p:"m"},night:{v:20,m:"pct",p:"m"},vac:{v:100,m:"pct",p:"m"},sick:{v:80,m:"pct",p:"m"}};',
