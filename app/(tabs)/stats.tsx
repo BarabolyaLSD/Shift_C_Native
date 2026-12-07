@@ -6,7 +6,7 @@ import {useShiftData} from "../../src/hooks/ShiftDataContext";
 import {calculatePeriod} from "../../src/domain/pay/legacyCalculator";
 
 type Period="month"|"quarter"|"year";
-function translateLineName(name:string,t:(key:Parameters<typeof translate>[1])=>string){const labels:Record<string,string>={"Надгодини (основа)":"payOvertimeBase","Overtime (base)":"payOvertimeBase","Понаднормові":"payOvertime","Overtime":"payOvertime","Субота":"paySaturday","Saturday":"paySaturday","Неділя":"paySunday","Sunday":"paySunday","Свято":"payHoliday","Public holiday":"payHoliday","Нічні години":"payNight","Night hours":"payNight","Відпустка":"payVacation","Vacation":"payVacation","Лікарняне":"paySick","Sick leave":"paySick"};const key=labels[name];return key?t(key):name;}
+function translateLineName(name:string,t:(key:Parameters<typeof translate>[1])=>string){const labels:Partial<Record<string,Parameters<typeof translate>[1]>>={"Надгодини (основа)":"payOvertimeBase","Overtime (base)":"payOvertimeBase","Понаднормові":"payOvertime","Overtime":"payOvertime","Субота":"paySaturday","Saturday":"paySaturday","Неділя":"paySunday","Sunday":"paySunday","Свято":"payHoliday","Public holiday":"payHoliday","Нічні години":"payNight","Night hours":"payNight","Відпустка":"payVacation","Vacation":"payVacation","Лікарняне":"paySick","Sick leave":"paySick"};const key=labels[name];return key?t(key):name;}
 export default function StatsScreen(){
  const{profile,data,viewMonth:month,setViewMonth:setMonth}=useShiftData();
  const scheme=useColorScheme();
