@@ -13,7 +13,9 @@ import {importLegacyBackup,importLegacyDays} from "../../src/storage/legacyImpor
 import {isValidNativeBackup} from "../../src/storage/backupValidation";
 import {createRotationDay} from "../../src/domain/calendar/rotation";
 
-const SHIFT_COLORS=["#3B82F6","#8B5CF6","#0D9488","#F59E0B","#EF4444","#EC4899","#64748B","#22C55E"];\n\nexport default function MoreScreen(){
+const SHIFT_COLORS=["#3B82F6","#8B5CF6","#0D9488","#F59E0B","#EF4444","#EC4899","#64748B","#22C55E"];
+
+export default function MoreScreen(){
  const{data,profile,updateProfile,replaceData,viewMonth:month,setViewMonth:setMonth}=useShiftData();
  const scheme=useColorScheme(),light=data.settings.theme==="light"||(data.settings.theme==="system"&&scheme==="light"),locale=dateLocale(data.settings.language);
  const t=(key:Parameters<typeof translate>[1])=>translate(data.settings.language,key);const money=(n:number)=>n.toLocaleString(data.settings.language==="en"?"en-GB":data.settings.language==="pl"?"pl-PL":"uk-UA",{style:"currency",currency:"PLN"});
