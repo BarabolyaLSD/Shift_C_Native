@@ -1,17 +1,12 @@
-export type ShiftKind = "day" | "night" | "off" | "vacation" | "sick";
-
-export type ShiftDay = {
-  kind: ShiftKind;
-  hours: number;
-  note?: string;
-};
-
-export type ShiftCalendarData = {
-  days: Record<string, ShiftDay>;
-  updatedAt: string;
-};
-
-export const EMPTY_DATA: ShiftCalendarData = {
-  days: {},
-  updatedAt: new Date(0).toISOString()
-};
+export type ShiftKind="day"|"night"|"off"|"vacation"|"sick";
+export type ShiftDay={kind:string;hours:number;note?:string;overtime?:number;holidayOverride?:boolean};
+export type ShiftDefinition={id:string;key:string;name:string;color:string;start:string;end:string;breakMinutes:number};
+export type PayRule={value:number;mode:"pct"|"fixh"|"fixd";period:"m"|"q"};
+export type Allowance={id:string;name:string;mode:"hour"|"day"|"month";value:number;period:"m"|"q";scope:"all"|"selected";overrides:Record<string,number>};
+export type Deduction={id:string;name:string;mode:"percent"|"fixed";value:number};
+export type Bonus={id:string;name:string;value:number;period:"m"|"q"};
+export type Profile={id:string;name:string;color:string;hourlyRate:number;nightStart:string;nightEnd:string;vacationHours:number;quarterPayMonth:number;easterHolidays:boolean;holidays:string[];shifts:ShiftDefinition[];categories:Record<string,PayRule>;allowances:Allowance[];deductions:Deduction[];bonuses:Record<string,Bonus[]>;days:Record<string,ShiftDay>};
+export type AppSettings={language:"uk"|"en"|"pl";theme:"dark"|"light"|"system";accent:string;weekStart:"monday"|"sunday";haptics:boolean};
+export type ShiftCalendarData={profiles:Record<string,Profile>;activeProfileId:string;shownProfileIds?:string[];settings:AppSettings;updatedAt:string};
+export const DEFAULT_PROFILE:Profile={id:"profile-1",name:"Profile 1",color:"#2f6fed",hourlyRate:0,nightStart:"22:00",nightEnd:"06:00",vacationHours:8,quarterPayMonth:2,easterHolidays:true,holidays:["01-01","01-06","05-01","05-03","08-15","11-01","11-11","12-24","12-25","12-26"],shifts:[],categories:{overtime:{value:100,mode:"pct",period:"m"},saturday:{value:50,mode:"pct",period:"q"},sunday:{value:100,mode:"pct",period:"q"},holiday:{value:100,mode:"pct",period:"m"},night:{value:20,mode:"pct",period:"m"},vacation:{value:100,mode:"pct",period:"m"},sick:{value:80,mode:"pct",period:"m"}},allowances:[],deductions:[{id:"pit",name:"Податок PIT",mode:"percent",value:12},{id:"zus",name:"Внески ZUS",mode:"percent",value:13.71},{id:"health",name:"Zdrowotna",mode:"percent",value:9}],bonuses:{},days:{}};
+export const EMPTY_DATA:ShiftCalendarData={profiles:{"profile-1":DEFAULT_PROFILE},activeProfileId:"profile-1",settings:{language:"en",theme:"dark",accent:"#2f6fed",weekStart:"monday",haptics:true},updatedAt:new Date(0).toISOString()};

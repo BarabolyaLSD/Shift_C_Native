@@ -2,7 +2,7 @@
 
 Native Android rebuild of Shift_C using the React Native + Expo architecture of [iTroy0/ShiftCalendar](https://github.com/iTroy0/ShiftCalendar), while preserving the previous Shift_C web application in `legacy-web/` as the functional reference during migration.
 
-> **Migration status:** this repository is a buildable native foundation, not a completed feature-for-feature port. The native calendar shell and local shift storage are implemented. The full Shift_C pay engine, multi-profile model, monthly bonuses/allowances, backup/import, themes and Ukrainian/English/Polish localization still need to be migrated and verified before replacing the old app.
+> **Migration status:** this repository is a buildable native foundation, not a completed feature-for-feature port. The native calendar, multi-profile storage, initial payroll engine, monthly bonus/allowance and deduction editing, shift definitions, JSON backup/restore and monthly CSV export are implemented. Exact feature parity and payroll comparison tests are still required before replacing the old app.
 
 ## What is included
 
@@ -47,18 +47,18 @@ cd android
 | Existing Shift_C capability | Native migration status |
 |---|---|
 | Calendar / shift assignment | Basic native calendar shell present; full editing workflow pending |
-| Pay categories and calculation rules | Pending port from `legacy-web/js/app.js` |
-| Night hours, weekends, holidays, leave, overtime | Pending port and parity tests |
-| Monthly bonuses and allowances | Pending port; preserve month-specific overrides |
+| Pay categories and calculation rules | Initial native rules engine; full rule editor and parity verification pending |
+| Night hours, weekends, holidays, leave, overtime | Initial calculations and per-day overtime/holiday overrides implemented; parity tests pending |
+| Monthly bonuses and allowances | Basic editor and month-specific bonuses implemented; allowance modes/overrides need parity verification |
 | Quarterly payout and deductions | Pending port |
 | Multiple profiles and profile overlays | Pending port |
-| JSON backup, restore, merge/replace | Pending port |
+| JSON backup, restore, merge/replace | JSON export and replace-restore implemented; merge pending |
 | Ukrainian, English, Polish | Pending port |
 | Themes, styles and accent colors | Pending port |
 | ShiftCalendar rotation templates and repeat patterns | Pending integration |
 | Leave balances, notes and search | Pending integration |
 | Notifications and Android home-screen widget | Pending native implementation |
-| CSV/PDF export and import | Pending native implementation |
+| CSV/PDF export and import | Monthly payroll CSV implemented; PDF and CSV import pending |
 | Week and yearly views | Pending integration |
 
 ## Data and migration safety
